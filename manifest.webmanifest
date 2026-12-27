@@ -1,6 +1,6 @@
 {
-  "name": "ie-rtb-rent",
-  "short_name": "ie-rtb-rent",
+  "name": "IE RTB Rent & Notice Calc",
+  "short_name": "IE RTB Calc",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

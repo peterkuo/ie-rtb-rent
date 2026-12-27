@@ -1,115 +1,1092 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="IE">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
+  <meta name="region" content="IE">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="ie-rtb-rent — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Ireland RTB Rent Pressure Zone (RPZ) 2%/HICP rent cap, max 1-month deposit + 1-month advance check, and landlord/tenant notice period calculator. 100% offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ie-rtb-rent">
-  <meta property="og:description" content="ie-rtb-rent — a simple offline counter for phones, tablets and desktops.">
-  <title>ie-rtb-rent</title>
+  <meta property="og:title" content="IE RTB Rent &amp; Notice Calc">
+  <meta property="og:description" content="Calculate Ireland RPZ 2%/HICP rent increases, 1+1 month deposit limits, and RTB termination notice dates offline.">
+  <title>IE RTB Rent &amp; Notice Calc</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-[hidden] { display: none !important; }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
-@supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #ebe8dd;
+  --ink: #243028;
+  --muted: #556359;
+  --accent: #285441;
+  --accent-soft: #e6efe9;
+  --warn: #8a5614;
+  --warn-soft: #fbf1de;
+  --danger: #922c2c;
+  --danger-soft: #fae9e9;
+  --line: #dad7cb;
+  --radius: 13px;
+  --tap-min: 44px;
+  --top-gap: 32px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
 }
-@media (max-width: 600px) {
-  :root { --top-gap: 12px }
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(28px, 4.2svh, 52px); }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 20px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto; user-select:text; -webkit-user-select:text; pointer-events:auto; white-space:nowrap }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:min(7.4rem,100%); max-width:100%; white-space:nowrap }
-.lang-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:.75rem }
-.lang-row label { font-weight:600; flex:0 0 auto }
-.lang-row #language { flex:1 1 auto; min-width:min(7.4rem,100%); max-width:100% }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#share { display:block; width:100%; margin-top:.75rem; background:var(--line,#e5e5dc); overflow-wrap:anywhere }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
+@media (max-width: 600px) {
+  :root { --top-gap: 10px; }
+}
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
+@media screen {
+  [hidden] { display: none !important; }
+}
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { display:none; position:fixed; inset:max(14px,env(safe-area-inset-top,0px)) auto auto 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { display:block; opacity:1 }
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(20px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 70rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.title-row strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.region-badge {
+  flex: none;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  user-select: text;
+}
+.beta-tag { font-weight: 500; }
+.byline { opacity: 0.85; }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, input[type="number"], input[type="date"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#help {
+  padding: 0 14px;
+  font-weight: 700;
+}
+
+button:active { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.review-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  border: 1px solid #e7cfa0;
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.inline-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: var(--radius);
+}
+
+.mode-tab {
+  font-size: 0.88rem;
+  font-weight: 600;
+  min-height: var(--tap-min);
+  background: transparent;
+  border-radius: 9px;
+  padding: 8px 10px;
+  line-height: 1.25;
+}
+
+.mode-tab[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000014;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.right-col { display: contents; }
+#resultCard { order: 1; }
+.controls-card { order: 2; min-width: 0; }
+#detailsCard { order: 3; min-width: 0; }
+
+@media (min-width: 960px) {
+  .workspace {
+    grid-template-columns: minmax(360px, 445px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .controls-card { order: 1; }
+  .right-col {
+    order: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    position: sticky;
+    top: 14px;
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.inputs-pane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px; }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill, .mini-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.status-pill.is-warn, .mini-badge.is-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.status-pill.is-danger, .mini-badge.is-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+#heroOutput {
+  display: block;
+  font-size: clamp(1.85rem, 5vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.12;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.sub-metric {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); font-size: 0.82rem; margin: 0; }
+.accent-text { color: var(--accent); }
+
+.print-meta { display: none; }
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 9px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  min-width: 0;
+}
+
+.bd-cell span {
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bd-cell strong {
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.sub-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.sub-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sub-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.kv-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+
+.kv-list div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--bg);
+  min-width: 0;
+}
+
+.kv-list dt {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.kv-list dd {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.note-line {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.tier-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.tier-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-table th, .tier-table td {
+  padding: 6px 10px;
+  text-align: start;
+  border-bottom: 1px solid var(--line);
+}
+
+.tier-table th {
+  background: var(--bg);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.tier-table tr:last-child td { border-bottom: 0; }
+.tier-table td:last-child, .tier-table th:last-child { text-align: end; font-weight: 700; }
+
+.tier-table tr.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  align-content: start;
+  min-width: 0;
+}
+
+.field-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 64px;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+input[type="number"], input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.stepper input[type="number"] {
+  text-align: center;
+  font-size: 1.04rem;
+  font-weight: 700;
+}
+
+.inline-unit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.unit-tag {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding-inline: 4px;
+}
+
+.preset-row, .chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-btn, .chip-btn {
+  flex: 1 1 auto;
+  min-width: 54px;
+  min-height: var(--tap-min);
+  padding: 6px 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.chip-btn[aria-pressed="true"], .seg-btn[aria-pressed="true"], .ex-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+}
+
+.duration-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.duration-bar strong {
+  font-size: 0.92rem;
+  color: var(--accent);
+}
+
+.inline-warn {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.opt-details {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--bg);
+  padding: 2px 10px;
+}
+
+.opt-details summary {
+  padding-block: 10px;
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.details-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  padding-bottom: 10px;
+}
+
+.check-align { align-content: end; }
+
+.toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: start;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+}
+
+.toggle-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.check-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.check-ico .tick { opacity: 0.15; }
+.toggle-btn[aria-pressed="true"] .check-ico .tick { opacity: 1; }
+
+.exception-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.ex-btn {
+  text-align: start;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+.btn-primary {
+  flex: 1 1 9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 700;
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-secondary {
+  flex: 1 1 8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 600;
+  padding: 8px 12px;
+}
+
+.btn-ico {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kv-list { grid-template-columns: minmax(0, 1fr); }
+  .field-row-2 { grid-template-columns: minmax(0, 1fr); }
+  .tier-table th, .tier-table td { padding: 4px 8px; font-size: 0.76rem; }
+  .card { padding: 12px 14px; gap: 10px; }
+  .btn-ghost { flex: 1 1 6rem; }
+}
+
+/* Help dialog & template update/history/footer */
+dialog {
+  color: inherit;
+  width: min(92vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+h2 { margin: 0; }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem; }
+p { margin-top: .25rem; }
+
+#share { display: block; width: 100%; margin-top: .75rem; background: var(--surface-alt); font-weight: 600; }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none; }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); overflow-wrap: anywhere; margin-top: 12px; }
+#update:disabled { opacity: .6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem; }
+#offline { overflow-wrap: anywhere; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: .72; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:not(:popover-open):not(.show) { display: none; }
+#toast:popover-open, #toast.show { opacity: 1; }
+#toast.has-action { pointer-events: auto; }
+#undoBtn[hidden] { display: none; }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; padding: 0; display: block; }
+  main { width: 100%; max-width: none; }
+  .top-actions, .mode-tabs, #inputsCard, .action-row, dialog, #toast { display: none !important; }
+  .workspace { display: block; }
+  .right-col { display: block; position: static; max-height: none; overflow: visible; }
+  .card { border: 1px solid #999; border-radius: 0; box-shadow: none; padding: 14px; margin-bottom: 10px; }
+  .print-meta {
+    display: block;
+    padding: 6px 10px;
+    background: #f5f5f5;
+    border: 1px solid #ccc;
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+  }
 }
 </style>
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">ie-rtb-rent</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main data-region="IE">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">IE RTB Rent &amp; Notice Calc</strong>
+          <span class="region-badge" data-text="regionBadge">IE · 2025–2026</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button id="help" type="button" aria-label="Help &amp; RTB Rules" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="review-banner" role="status" hidden>
+      <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor"/></svg>
+      <span data-text="reviewDueBanner">Based on 2025–2026 Irish RTB rules (review due after 2027-03-01). Verify the latest RTB official notice before serving.</span>
+    </div>
+
+    <div class="mode-tabs" role="tablist" aria-label="Calculator mode">
+      <button id="tabRent" type="button" class="mode-tab" role="tab" data-mode="rent" aria-selected="true" aria-pressed="true" data-text="modeRent">RPZ Rent Cap &amp; Deposit</button>
+      <button id="tabNotice" type="button" class="mode-tab" role="tab" data-mode="notice" aria-selected="false" aria-pressed="false" data-text="modeNotice">RTB Notice Period</button>
+    </div>
+
+    <div class="workspace">
+      <section id="inputsCard" class="card controls-card" aria-label="Tenancy inputs">
+        <div id="rentInputs" class="inputs-pane">
+          <div class="field">
+            <label for="currentRentInput" class="label" data-text="currentRentLabel">Current monthly rent (€)</label>
+            <div class="stepper">
+              <button id="rentDown" type="button" aria-label="Decrease rent by 50 euro">−€50</button>
+              <input id="currentRentInput" type="number" inputmode="decimal" size="1" min="0" max="100000" step="10" value="1850" dir="ltr">
+              <button id="rentUp" type="button" aria-label="Increase rent by 50 euro">+€50</button>
+            </div>
+            <div class="preset-row" role="group" aria-label="Quick monthly rent presets">
+              <button type="button" class="preset-btn" data-rent-preset="1200">€1,200</button>
+              <button type="button" class="preset-btn" data-rent-preset="1850">€1,850</button>
+              <button type="button" class="preset-btn" data-rent-preset="2400">€2,400</button>
+              <button type="button" class="preset-btn" data-rent-preset="3000">€3,000</button>
+            </div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field">
+              <label for="monthsInput" class="label" data-text="monthsSinceLabel">Months since rent was last set</label>
+              <div class="inline-unit">
+                <input id="monthsInput" type="number" inputmode="numeric" size="1" min="1" max="120" step="1" value="12" dir="ltr">
+                <span class="unit-tag" data-text="monthsUnit">mo</span>
+              </div>
+              <div class="chip-row" role="group" aria-label="Months presets">
+                <button type="button" class="chip-btn" data-months="12" aria-pressed="true">12 mo</button>
+                <button type="button" class="chip-btn" data-months="24" aria-pressed="false">24 mo</button>
+                <button type="button" class="chip-btn" data-months="36" aria-pressed="false">36 mo</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="reviewServedInput" class="label" data-text="reviewServedLabel">Rent review notice served date</label>
+              <input id="reviewServedInput" type="date" size="1" dir="ltr">
+            </div>
+          </div>
+
+          <p id="under12Warn" class="inline-warn" data-text="under12Warn" hidden>Rent reviews normally cannot take effect until at least 12 months have passed since the tenancy began or last review.</p>
+
+          <details id="rentAdvanced" class="opt-details">
+            <summary data-text="inflationToggleLabel">Compare against lower HICP / CPI inflation</summary>
+            <div class="details-body">
+              <p class="muted" data-text="inflationHint">Statutory cap is 2% per year pro-rata OR actual HICP/CPI inflation, whichever is lower.</p>
+              <div class="seg-pair" role="group" aria-label="Inflation cap mode">
+                <button id="infModeCap2" type="button" class="seg-btn" data-inf="cap2" aria-pressed="true">2%/yr Statutory Cap</button>
+                <button id="infModeCustom" type="button" class="seg-btn" data-inf="custom" aria-pressed="false">Enter HICP / CPI %</button>
+              </div>
+              <div id="customHicpRow" class="field-row-2" hidden>
+                <div class="field">
+                  <label for="hicpInput" class="label" data-text="hicpPctLabel">Period HICP / CPI change (%)</label>
+                  <div class="inline-unit">
+                    <input id="hicpInput" type="number" inputmode="decimal" size="1" min="0" max="100" step="0.1" value="1.5" dir="ltr">
+                    <span class="unit-tag">%</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="proposedRentInput" class="label" data-text="proposedRentLabel">Proposed new rent to check (€, optional)</label>
+                  <input id="proposedRentInput" type="number" inputmode="decimal" size="1" min="0" max="100000" step="10" placeholder="Optional check" dir="ltr">
+                </div>
+              </div>
+              <div id="proposedOnlyRow" class="field">
+                <label for="proposedRentDirect" class="label" data-text="proposedRentLabel">Proposed new rent to check (€, optional)</label>
+                <input id="proposedRentDirect" type="number" inputmode="decimal" size="1" min="0" max="100000" step="10" placeholder="Optional check" dir="ltr">
+              </div>
+            </div>
+          </details>
+
+          <details id="upfrontDetails" class="opt-details">
+            <summary data-text="upfrontCheckToggle">Check proposed deposit &amp; advance rent</summary>
+            <div class="details-body">
+              <div class="field-row-2">
+                <div class="field">
+                  <label for="depositInput" class="label" data-text="proposedDepositLabel">Requested security deposit (€)</label>
+                  <input id="depositInput" type="number" inputmode="decimal" size="1" min="0" max="100000" step="50" value="1850" dir="ltr">
+                </div>
+                <div class="field">
+                  <label for="advanceInput" class="label" data-text="proposedAdvanceLabel">Requested rent in advance (€)</label>
+                  <input id="advanceInput" type="number" inputmode="decimal" size="1" min="0" max="100000" step="50" value="1850" dir="ltr">
+                </div>
+              </div>
+              <div class="field-row-2">
+                <div class="field">
+                  <label for="holdingInput" class="label" data-text="holdingDepositLabel">Holding deposit included (€)</label>
+                  <input id="holdingInput" type="number" inputmode="decimal" size="1" min="0" max="100000" step="50" value="0" dir="ltr">
+                </div>
+                <div class="field check-align">
+                  <button id="studentUpfrontBtn" type="button" class="toggle-btn" aria-pressed="false">
+                    <svg class="check-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path class="tick" d="M7.5 12.5l3 3 6-6.5"/></svg>
+                    <span data-text="studentAccomLabel">Student-specific accommodation (advance rent optional)</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div id="noticeInputs" class="inputs-pane" hidden>
+          <div class="field">
+            <span class="label" data-text="partyLabel">Who is ending the tenancy?</span>
+            <div class="seg-pair" role="group" aria-label="Who is ending the tenancy">
+              <button id="partyLandlord" type="button" class="seg-btn" data-party="landlord" aria-pressed="true" data-text="partyLandlord">Landlord to Tenant</button>
+              <button id="partyTenant" type="button" class="seg-btn" data-party="tenant" aria-pressed="false" data-text="partyTenant">Tenant to Landlord</button>
+            </div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field">
+              <label for="tenancyStartInput" class="label" data-text="startDateLabel">Tenancy start date</label>
+              <input id="tenancyStartInput" type="date" size="1" dir="ltr">
+            </div>
+            <div class="field">
+              <label for="noticeServedInput" class="label" data-text="servedDateLabel">Date notice is served / received</label>
+              <input id="noticeServedInput" type="date" size="1" dir="ltr">
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="duration-bar">
+              <span class="label" data-text="durationDisplayLabel">Tenancy duration on service date</span>
+              <strong id="durationReadout" class="num" dir="ltr">1 yr 6 mo 0 d</strong>
+            </div>
+            <span class="label" data-text="quickTierLabel">Or pick duration tier</span>
+            <div id="tierChips" class="chip-row" role="group" aria-label="Tenancy duration presets"></div>
+          </div>
+
+          <p id="dateOrderWarn" class="inline-warn" data-text="dateOrderWarn" hidden>Service date is earlier than tenancy start date; adjust dates to match your tenancy.</p>
+
+          <details id="exceptionDetails" class="opt-details">
+            <summary data-text="exceptionToggleLabel">Special statutory exception (default: standard)</summary>
+            <div class="details-body">
+              <div class="exception-stack" role="radiogroup" aria-label="Notice exceptions">
+                <button type="button" class="ex-btn" data-ex="standard" aria-pressed="true" data-text="exceptionStandard">Standard duration-based notice</button>
+                <button type="button" class="ex-btn" data-ex="student" aria-pressed="false" data-text="exceptionStudent" hidden>Tenant: Student-specific accommodation (28 days)</button>
+                <button type="button" class="ex-btn" data-ex="breach" aria-pressed="false" data-text="exceptionBreach">Landlord: Rent arrears / breach after 28d warning (28 days)</button>
+                <button type="button" class="ex-btn" data-ex="antisocial" aria-pressed="false" data-text="exceptionAntisocial">Landlord: Serious anti-social behaviour (7 days)</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="right-col">
+        <section id="resultCard" class="card hero-card" aria-live="polite">
+          <div class="hero-head">
+            <span id="heroLabel" class="label">Maximum Legal New Rent</span>
+            <span id="statusPill" class="status-pill">2%/yr Statutory Cap</span>
+          </div>
+
+          <div class="hero-metric">
+            <output id="heroOutput" class="num" dir="ltr">€1,887.00</output>
+          </div>
+          <div id="heroSub" class="sub-metric num" dir="ltr">+2.00% cap · +€37.00/mo (+€444.00/yr)</div>
+
+          <div id="printMetaBar" class="print-meta" aria-hidden="true"></div>
+
+          <div id="breakdownGrid" class="breakdown-grid">
+            <div class="bd-cell">
+              <span id="bdLabel1">Current rent</span>
+              <strong id="bdVal1" class="num" dir="ltr">€1,850.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel2">Max increase</span>
+              <strong id="bdVal2" class="num" dir="ltr">+€37.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel3">Max deposit (1 mo)</span>
+              <strong id="bdVal3" class="num accent-text" dir="ltr">€1,887.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel4">Max advance (1 mo)</span>
+              <strong id="bdVal4" class="num" dir="ltr">€1,887.00</strong>
+            </div>
+          </div>
+        </section>
+
+        <section id="detailsCard" class="card details-card" aria-label="Statutory breakdown and actions">
+          <div id="rentSummaryPanel" class="sub-panel">
+            <div class="sub-panel-head">
+              <h2 class="sub-title" data-text="upfrontSummaryTitle">Upfront Cap &amp; 90-Day Rent Review</h2>
+              <span id="upfrontBadge" class="mini-badge">Compliant with RTB 1+1 cap</span>
+            </div>
+            <dl class="kv-list num">
+              <div><dt data-text="upfrontMaxTotal">Max combined upfront (1+1)</dt><dd id="valMaxTotal" dir="ltr">€3,774.00</dd></div>
+              <div><dt data-text="reviewDateLabel">90-day review effective</dt><dd id="valReviewDate" dir="ltr">2027-03-28</dd></div>
+            </dl>
+            <p id="reviewSafeNote" class="note-line num"></p>
+          </div>
+
+          <div id="noticeSummaryPanel" class="sub-panel" hidden>
+            <div class="sub-panel-head">
+              <h2 class="sub-title" data-text="noticeTableTitle">RTB Notice Period Tiers</h2>
+              <span id="noticeRuleBadge" class="mini-badge">Standard statutory tier</span>
+            </div>
+            <div class="tier-table-wrap">
+              <table class="tier-table">
+                <thead>
+                  <tr><th data-text="colDuration">Tenancy length</th><th data-text="colNoticeDays">Notice</th></tr>
+                </thead>
+                <tbody id="tierTableBody"></tbody>
+              </table>
+            </div>
+            <p class="note-line" data-text="postalTip">If serving by post, allow ordinary postal delivery days before Day 1 begins.</p>
+          </div>
+
+          <div class="action-row">
+            <button id="copySummary" type="button" class="btn-primary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copySummary">Copy summary</span>
+            </button>
+            <button id="printBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 15h12v6H6z"/></svg>
+              <span data-text="printSheet">Print / PDF</span>
+            </button>
+            <button id="sampleBtn" type="button" class="btn-ghost" data-text="loadSample">Sample</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+          </div>
+
+          <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort">Local estimation only (Ireland 2025–2026 RTB rules). Not formal legal or financial advice. Verify figures with the Residential Tenancies Board (rtb.ie).</p>
+        </section>
+      </div>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; RTB Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
-    </div>
     <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Ireland RTB Legal Basis (2025–2026)</h3>
+      <p data-text="rulesBody1"></p>
+      <p data-text="rulesBody2"></p>
+      <p data-text="rulesBody3"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Region Scope &amp; Official Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
     <p data-text="fixedVersion"></p>
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -139,752 +1116,1089 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 <script>
 const RELEASE = 'v001';
 </script>
 <script>
 'use strict';
 
+// (A)-class Ireland-specific app (Beta): single English UI per R127.
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const APP_LANGS = Object.freeze(['en']);
+
 const messages = {
-  "en": {
-    "name": "English",
-    "pastTitle": "Version history",
-    "pastCurrent": "Current version",
-    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
-    "openPast": "Open",
-    "savePast": "Download",
-    "pastAll": "Show all versions",
-    "pastLoading": "Loading…",
-    "pastEmpty": "No earlier versions available.",
-    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
-    "language": "Language",
-    "auto": "Automatic",
-    "help": "Help",
-    "close": "Close",
-    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
-    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
-    "download": "Download offline HTML",
-    "browserUpdates": "Your browser checks for updates when you open this page.",
-    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
-    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
-    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
-    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
-    "feedback": "Report issue / suggestion / wish",
-    "moreApps": "More apps by TaiOne ↗",
-    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
-    "share": "Share",
-    "shareCopied": "Link copied.",
-    "shareFailed": "Unable to share or copy the link.",
-    "clear": "Clear",
-    "checkUpdate": "Check for updates and install",
-    "checking": "Checking…",
-    "latest": "Already up to date.",
-    "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
-  },
-  "zh-TW": {
-    "name": "繁體中文",
-    "pastTitle": "歷史版本",
-    "pastCurrent": "目前版本",
-    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
-    "openPast": "開啟",
-    "savePast": "下載",
-    "pastAll": "顯示全部版本",
-    "pastLoading": "載入中…",
-    "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
-    "language": "語言",
-    "auto": "自動偵測",
-    "help": "使用說明",
-    "close": "關閉",
-    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
-    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
-    "download": "下載離線版 HTML",
-    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
-    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
-    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
-    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
-    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "feedback": "回報問題／建議／敲碗",
-    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
-    "share": "分享",
-    "shareCopied": "已複製連結。",
-    "shareFailed": "無法分享或複製連結。",
-    "clear": "清除",
-    "checkUpdate": "檢查更新並安裝",
-    "checking": "檢查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
-  },
-  "zh-CN": {
-    "name": "简体中文",
-    "pastTitle": "历史版本",
-    "pastCurrent": "当前版本",
-    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
-    "openPast": "打开",
-    "savePast": "下载",
-    "pastAll": "显示全部版本",
-    "pastLoading": "正在加载…",
-    "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
-    "language": "语言",
-    "auto": "自动检测",
-    "help": "使用说明",
-    "close": "关闭",
-    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
-    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
-    "download": "下载离线版 HTML",
-    "browserUpdates": "浏览器每次打开时自动检查并更新。",
-    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
-    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
-    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
-    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "feedback": "反馈问题／建议／许愿",
-    "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
-    "share": "分享",
-    "shareCopied": "已复制链接。",
-    "shareFailed": "无法分享或复制链接。",
-    "clear": "清除",
-    "checkUpdate": "检查更新并安装",
-    "checking": "检查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
-  },
-  "ja": {
-    "name": "日本語",
-    "pastTitle": "バージョン履歴",
-    "pastCurrent": "現在のバージョン",
-    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
-    "openPast": "開く",
-    "savePast": "ダウンロード",
-    "pastAll": "すべてのバージョンを表示",
-    "pastLoading": "読み込み中…",
-    "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。",
-    "language": "言語",
-    "auto": "自動",
-    "help": "使い方",
-    "close": "閉じる",
-    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
-    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
-    "download": "オフライン版 HTML を保存",
-    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
-    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
-    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
-    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
-    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "feedback": "不具合報告・ご提案・リクエスト",
-    "moreApps": "TaiOne の他のアプリを見る ↗",
-    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
-    "share": "共有",
-    "shareCopied": "リンクをコピーしました。",
-    "shareFailed": "リンクを共有またはコピーできませんでした。",
-    "clear": "クリア",
-    "checkUpdate": "更新を確認してインストール",
-    "checking": "確認中…",
-    "latest": "最新のバージョンです。",
-    "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
-  },
-  "ko": {
-    "name": "한국어",
-    "pastTitle": "버전 기록",
-    "pastCurrent": "현재 버전",
-    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
-    "openPast": "열기",
-    "savePast": "다운로드",
-    "pastAll": "모든 버전 표시",
-    "pastLoading": "불러오는 중…",
-    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
-    "language": "언어",
-    "auto": "자동",
-    "help": "도움말",
-    "close": "닫기",
-    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
-    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
-    "download": "오프라인 HTML 다운로드",
-    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
-    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
-    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
-    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
-    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "feedback": "문제 신고 / 제안 / 새 앱 요청",
-    "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
-    "share": "공유",
-    "shareCopied": "링크를 복사했습니다.",
-    "shareFailed": "링크를 공유하거나 복사할 수 없습니다.",
-    "clear": "초기화",
-    "checkUpdate": "업데이트 확인 및 설치",
-    "checking": "확인 중…",
-    "latest": "최신 버전입니다.",
-    "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
-  },
-  "es": {
-    "name": "Español",
-    "pastTitle": "Historial de versiones",
-    "pastCurrent": "Versión actual",
-    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
-    "openPast": "Abrir",
-    "savePast": "Descargar",
-    "pastAll": "Ver todas las versiones",
-    "pastLoading": "Cargando…",
-    "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ayuda",
-    "close": "Cerrar",
-    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
-    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
-    "download": "Descargar HTML sin conexión",
-    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
-    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
-    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
-    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
-    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "feedback": "Reportar problema / sugerencia / idea",
-    "moreApps": "Más apps de TaiOne ↗",
-    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
-    "share": "Compartir",
-    "shareCopied": "Enlace copiado.",
-    "shareFailed": "No se pudo compartir ni copiar el enlace.",
-    "clear": "Borrar",
-    "checkUpdate": "Buscar e instalar actualizaciones",
-    "checking": "Buscando…",
-    "latest": "Ya tienes la última versión.",
-    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
-  },
-  "pt": {
-    "name": "Português",
-    "pastTitle": "Histórico de versões",
-    "pastCurrent": "Versão atual",
-    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
-    "openPast": "Abrir",
-    "savePast": "Baixar",
-    "pastAll": "Ver todas as versões",
-    "pastLoading": "Carregando…",
-    "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ajuda",
-    "close": "Fechar",
-    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
-    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
-    "download": "Baixar HTML para uso offline",
-    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
-    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
-    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
-    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
-    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "feedback": "Relatar problema / sugestão / ideia",
-    "moreApps": "Mais apps de TaiOne ↗",
-    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
-    "share": "Compartilhar",
-    "shareCopied": "Link copiado.",
-    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
-    "clear": "Limpar",
-    "checkUpdate": "Verificar e instalar atualizações",
-    "checking": "Verificando…",
-    "latest": "Você já tem a versão mais recente.",
-    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
-  },
-  "fr": {
-    "name": "Français",
-    "pastTitle": "Historique des versions",
-    "pastCurrent": "Version actuelle",
-    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
-    "openPast": "Ouvrir",
-    "savePast": "Télécharger",
-    "pastAll": "Voir toutes les versions",
-    "pastLoading": "Chargement…",
-    "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
-    "language": "Langue",
-    "auto": "Automatique",
-    "help": "Aide",
-    "close": "Fermer",
-    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
-    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
-    "download": "Télécharger le fichier HTML hors ligne",
-    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
-    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
-    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
-    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
-    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "feedback": "Signaler un bug / suggestion / idée",
-    "moreApps": "Plus d’apps de TaiOne ↗",
-    "moreAppsAria": "Plus d’apps de TaiOne (s’ouvre dans un nouvel onglet)",
-    "share": "Partager",
-    "shareCopied": "Lien copié.",
-    "shareFailed": "Impossible de partager ou de copier le lien.",
-    "clear": "Effacer",
-    "checkUpdate": "Rechercher et installer les mises à jour",
-    "checking": "Vérification…",
-    "latest": "La version est à jour.",
-    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
-  },
-  "de": {
-    "name": "Deutsch",
-    "pastTitle": "Versionsverlauf",
-    "pastCurrent": "Aktuelle Version",
-    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
-    "openPast": "Öffnen",
-    "savePast": "Herunterladen",
-    "pastAll": "Alle Versionen anzeigen",
-    "pastLoading": "Wird geladen…",
-    "pastEmpty": "Keine älteren Versionen verfügbar.",
-    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
-    "language": "Sprache",
-    "auto": "Automatisch",
-    "help": "Hilfe",
-    "close": "Schließen",
-    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
-    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
-    "download": "HTML für die Offline-Nutzung laden",
-    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
-    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
-    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
-    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
-    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "feedback": "Problem melden / Vorschlag / Wunsch",
-    "moreApps": "Weitere Apps von TaiOne ↗",
-    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
-    "share": "Teilen",
-    "shareCopied": "Link kopiert.",
-    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
-    "clear": "Löschen",
-    "checkUpdate": "Updates suchen und installieren",
-    "checking": "Suche läuft…",
-    "latest": "Die Version ist aktuell.",
-    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
-  },
-  "it": {
-    "name": "Italiano",
-    "pastTitle": "Cronologia versioni",
-    "pastCurrent": "Versione attuale",
-    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
-    "openPast": "Apri",
-    "savePast": "Scarica",
-    "pastAll": "Mostra tutte le versioni",
-    "pastLoading": "Caricamento…",
-    "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
-    "language": "Lingua",
-    "auto": "Automatica",
-    "help": "Guida",
-    "close": "Chiudi",
-    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
-    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
-    "download": "Scarica HTML per l’uso offline",
-    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
-    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
-    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
-    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
-    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "feedback": "Segnala problema / suggerimento / idea",
-    "moreApps": "Altre app di TaiOne ↗",
-    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
-    "share": "Condividi",
-    "shareCopied": "Link copiato.",
-    "shareFailed": "Impossibile condividere o copiare il link.",
-    "clear": "Azzera",
-    "checkUpdate": "Cerca e installa aggiornamenti",
-    "checking": "Verifica in corso…",
-    "latest": "Hai già la versione più recente.",
-    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
-  },
-  "ru": {
-    "name": "Русский",
-    "pastTitle": "История версий",
-    "pastCurrent": "Текущая версия",
-    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
-    "openPast": "Открыть",
-    "savePast": "Скачать",
-    "pastAll": "Все версии",
-    "pastLoading": "Загрузка…",
-    "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
-    "language": "Язык",
-    "auto": "Автоматически",
-    "help": "Справка",
-    "close": "Закрыть",
-    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
-    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
-    "download": "Скачать HTML для работы офлайн",
-    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
-    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
-    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
-    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
-    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "feedback": "Сообщить о проблеме / идея / пожелание",
-    "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
-    "share": "Поделиться",
-    "shareCopied": "Ссылка скопирована.",
-    "shareFailed": "Не удалось поделиться или скопировать ссылку.",
-    "clear": "Сброс",
-    "checkUpdate": "Проверить и установить обновления",
-    "checking": "Проверка…",
-    "latest": "У вас последняя версия.",
-    "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
-  },
-  "tr": {
-    "name": "Türkçe",
-    "pastTitle": "Sürüm geçmişi",
-    "pastCurrent": "Geçerli sürüm",
-    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
-    "openPast": "Aç",
-    "savePast": "İndir",
-    "pastAll": "Tüm sürümleri göster",
-    "pastLoading": "Yükleniyor…",
-    "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
-    "language": "Dil",
-    "auto": "Otomatik",
-    "help": "Yardım",
-    "close": "Kapat",
-    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
-    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
-    "download": "Çevrimdışı HTML dosyasını indir",
-    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
-    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
-    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
-    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
-    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
-    "moreApps": "TaiOne’un diğer uygulamaları ↗",
-    "moreAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)",
-    "share": "Paylaş",
-    "shareCopied": "Bağlantı kopyalandı.",
-    "shareFailed": "Bağlantı paylaşılamadı veya kopyalanamadı.",
-    "clear": "Sıfırla",
-    "checkUpdate": "Güncellemeleri denetle ve yükle",
-    "checking": "Kontrol ediliyor…",
-    "latest": "Sürüm güncel.",
-    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
-  },
-  "ar": {
-    "name": "العربية",
-    "pastTitle": "سجل الإصدارات",
-    "pastCurrent": "الإصدار الحالي",
-    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
-    "openPast": "فتح",
-    "savePast": "تنزيل",
-    "pastAll": "عرض كل الإصدارات",
-    "pastLoading": "جارٍ التحميل…",
-    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
-    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
-    "language": "اللغة",
-    "auto": "تلقائي",
-    "help": "المساعدة",
-    "close": "إغلاق",
-    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
-    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
-    "download": "تنزيل ملف HTML للعمل دون اتصال",
-    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
-    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
-    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
-    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
-    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
-    "moreApps": "المزيد من تطبيقات TaiOne ↗",
-    "moreAppsAria": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
-    "share": "مشاركة",
-    "shareCopied": "تم نسخ الرابط.",
-    "shareFailed": "تعذّرت مشاركة الرابط أو نسخه.",
-    "clear": "مسح",
-    "checkUpdate": "التحقق من التحديثات وتثبيتها",
-    "checking": "جارٍ التحقّق…",
-    "latest": "لديك أحدث إصدار.",
-    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
-  },
-  "hi": {
-    "name": "हिन्दी",
-    "pastTitle": "संस्करण इतिहास",
-    "pastCurrent": "मौजूदा संस्करण",
-    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
-    "openPast": "खोलें",
-    "savePast": "डाउनलोड करें",
-    "pastAll": "सभी संस्करण दिखाएँ",
-    "pastLoading": "लोड हो रहा है…",
-    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
-    "language": "भाषा",
-    "auto": "स्वचालित",
-    "help": "सहायता",
-    "close": "बंद करें",
-    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
-    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
-    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
-    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
-    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
-    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
-    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
-    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
-    "moreApps": "TaiOne के अन्य ऐप ↗",
-    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
-    "share": "शेयर करें",
-    "shareCopied": "लिंक कॉपी किया गया।",
-    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
-    "clear": "रीसेट",
-    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
-    "checking": "जाँच जारी है…",
-    "latest": "आपके पास नवीनतम संस्करण है।",
-    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
-  },
-  "bn": {
-    "name": "বাংলা",
-    "pastTitle": "সংস্করণের ইতিহাস",
-    "pastCurrent": "বর্তমান সংস্করণ",
-    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
-    "openPast": "খুলুন",
-    "savePast": "ডাউনলোড",
-    "pastAll": "সব সংস্করণ দেখুন",
-    "pastLoading": "লোড হচ্ছে…",
-    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
-    "language": "ভাষা",
-    "auto": "স্বয়ংক্রিয়",
-    "help": "সহায়তা",
-    "close": "বন্ধ করুন",
-    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
-    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
-    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
-    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
-    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
-    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
-    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
-    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
-    "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খুলবে)",
-    "share": "শেয়ার করুন",
-    "shareCopied": "লিঙ্ক কপি হয়েছে।",
-    "shareFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।",
-    "clear": "মুছুন",
-    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
-    "checking": "যাচাই চলছে…",
-    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
-    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
-  },
-  "id": {
-    "name": "Bahasa Indonesia",
-    "pastTitle": "Riwayat versi",
-    "pastCurrent": "Versi saat ini",
-    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
-    "openPast": "Buka",
-    "savePast": "Unduh",
-    "pastAll": "Tampilkan semua versi",
-    "pastLoading": "Memuat…",
-    "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
-    "language": "Bahasa",
-    "auto": "Otomatis",
-    "help": "Bantuan",
-    "close": "Tutup",
-    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
-    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
-    "download": "Unduh HTML untuk penggunaan offline",
-    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
-    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
-    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
-    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
-    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "feedback": "Laporkan masalah / saran / ide aplikasi",
-    "moreApps": "Aplikasi TaiOne lainnya ↗",
-    "moreAppsAria": "Aplikasi TaiOne lainnya (terbuka di tab baru)",
-    "share": "Bagikan",
-    "shareCopied": "Tautan disalin.",
-    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
-    "clear": "Hapus",
-    "checkUpdate": "Periksa dan instal pembaruan",
-    "checking": "Memeriksa…",
-    "latest": "Versi sudah terbaru.",
-    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
-  },
-  "vi": {
-    "name": "Tiếng Việt",
-    "pastTitle": "Lịch sử phiên bản",
-    "pastCurrent": "Phiên bản hiện tại",
-    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
-    "openPast": "Mở",
-    "savePast": "Tải xuống",
-    "pastAll": "Hiện tất cả phiên bản",
-    "pastLoading": "Đang tải…",
-    "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
-    "language": "Ngôn ngữ",
-    "auto": "Tự động",
-    "help": "Hướng dẫn",
-    "close": "Đóng",
-    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
-    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
-    "download": "Tải tệp HTML dùng ngoại tuyến",
-    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
-    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
-    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
-    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
-    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
-    "moreApps": "Ứng dụng khác của TaiOne ↗",
-    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
-    "share": "Chia sẻ",
-    "shareCopied": "Đã sao chép liên kết.",
-    "shareFailed": "Không thể chia sẻ hoặc sao chép liên kết.",
-    "clear": "Xóa",
-    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
-    "checking": "Đang kiểm tra…",
-    "latest": "Bạn đang dùng phiên bản mới nhất.",
-    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
-  },
-  "th": {
-    "name": "ไทย",
-    "pastTitle": "ประวัติเวอร์ชัน",
-    "pastCurrent": "เวอร์ชันปัจจุบัน",
-    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
-    "openPast": "เปิด",
-    "savePast": "ดาวน์โหลด",
-    "pastAll": "แสดงทุกเวอร์ชัน",
-    "pastLoading": "กำลังโหลด…",
-    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
-    "language": "ภาษา",
-    "auto": "อัตโนมัติ",
-    "help": "วิธีใช้",
-    "close": "ปิด",
-    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
-    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
-    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
-    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
-    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
-    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
-    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
-    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
-    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
-    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
-    "share": "แชร์",
-    "shareCopied": "คัดลอกลิงก์แล้ว",
-    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
-    "clear": "ล้าง",
-    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
-    "checking": "กำลังตรวจสอบ…",
-    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
-    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  en: {
+    name: 'English (Ireland)',
+    appTitle: 'IE RTB Rent & Notice Calc',
+    regionBadge: 'IE · 2025–2026',
+    language: 'Language',
+    auto: 'Automatic',
+    help: 'Help & RTB Rules',
+    close: 'Close',
+    reviewDueBanner: 'Based on 2025–2026 Irish RTB rules (review due after 2027-03-01). Verify the latest RTB official notice before serving.',
+    modeRent: 'RPZ Rent Cap & Deposit',
+    modeNotice: 'RTB Notice Period',
+
+    // Rent Cap & 1+1 Deposit mode
+    rentHeroLabel: 'Maximum Legal New Rent',
+    rentHeroSub: '+{pct}% cap · +{inc}/mo (+{annual}/yr)',
+    rentInputTitle: 'Rent Cap & Upfront Deposit Check',
+    currentRentLabel: 'Current monthly rent (€)',
+    monthsSinceLabel: 'Months since rent was last set',
+    monthsUnit: 'mo',
+    under12Warn: 'Rent reviews normally cannot take effect until at least 12 months have passed since the tenancy began or last review.',
+    inflationToggleLabel: 'Compare against lower HICP / CPI inflation',
+    inflationHint: 'Statutory cap is 2% per year pro-rata OR actual HICP/CPI inflation, whichever is lower.',
+    hicpPctLabel: 'Period HICP / CPI change (%)',
+    proposedRentLabel: 'Proposed new rent to check (€, optional)',
+    proposedRentPlaceholder: 'Optional check',
+    reviewServedLabel: 'Rent review notice served date',
+    reviewDateLabel: '90-day review effective',
+    reviewSafeNote: 'Day of service excluded (+2 safety days: {safe})',
+
+    upfrontSummaryTitle: 'Upfront Cap & 90-Day Rent Review',
+    upfrontMaxDeposit: 'Max deposit (1 mo)',
+    upfrontMaxAdvance: 'Max advance (1 mo)',
+    upfrontMaxTotal: 'Max combined upfront',
+    upfrontCheckToggle: 'Check proposed deposit & advance rent',
+    proposedDepositLabel: 'Requested security deposit (€)',
+    proposedAdvanceLabel: 'Requested rent in advance (€)',
+    holdingDepositLabel: 'Holding deposit included (€)',
+    studentAccomLabel: 'Student-specific accommodation (advance rent optional)',
+    upfrontCompliant: 'Compliant with RTB 1+1 cap',
+    upfrontExceeds: 'Exceeds RTB cap by {excess}',
+    upfrontStudentNote: 'Deposit remains capped at 1 month; student may opt to pay >1 month advance.',
+
+    pillCap2: '2%/yr Statutory Cap',
+    pillHicp: 'Lower Inflation ({pct}%)',
+    pillCompliant: 'Proposed Rent Compliant',
+    pillOverCap: 'Exceeds Cap by {excess}/mo',
+
+    bdCurrentRent: 'Current rent',
+    bdMaxIncrease: 'Max increase',
+    bdMaxNewRent: 'Max new rent',
+    bdUpfrontTotal: 'Max upfront (1+1)',
+
+    // Termination Notice mode
+    noticeHeroLabel: 'Required Statutory Notice',
+    noticeHeroSub: 'Min termination: {minDate} · Safe (+2d): {safeDate}',
+    noticeInputTitle: 'Tenancy Duration & Notice Inputs',
+    partyLabel: 'Who is ending the tenancy?',
+    partyLandlord: 'Landlord to Tenant',
+    partyTenant: 'Tenant to Landlord',
+    startDateLabel: 'Tenancy start date',
+    servedDateLabel: 'Date notice is served / received',
+    durationDisplayLabel: 'Tenancy duration on service date',
+    quickTierLabel: 'Or pick duration tier',
+    exceptionToggleLabel: 'Special statutory exception (default: standard)',
+    exceptionStandard: 'Standard duration-based notice',
+    exceptionStudent: 'Tenant: Student-specific accommodation (28 days)',
+    exceptionBreach: 'Landlord: Rent arrears / breach after 28d warning (28 days)',
+    exceptionAntisocial: 'Landlord: Serious anti-social behaviour (7 days)',
+    noticeTableTitle: 'RTB Notice Period Tiers',
+    colDuration: 'Tenancy length',
+    colNoticeDays: 'Notice',
+    dayOneLabel: 'Day 1 (after service)',
+    minTermLabel: 'Earliest termination date',
+    safeTermLabel: 'Safe date (+2 buffer days)',
+    dateOrderWarn: 'Service date is earlier than tenancy start date; adjust dates to match your tenancy.',
+    postalTip: 'If serving by post, allow ordinary postal delivery days before Day 1 begins.',
+
+    // Actions & Feedback
+    copySummary: 'Copy summary',
+    printSheet: 'Print / PDF',
+    loadSample: 'Sample',
+    resetBtn: 'Reset',
+    copiedToast: 'RTB summary copied to clipboard.',
+    copyFailedToast: 'Copy unavailable — select and copy from the summary.',
+    resetToast: 'Reset to Dublin standard sample.',
+    sampleToast: 'Loaded sample scenario.',
+    undo: 'Undo',
+
+    // Disclaimer (3 required elements)
+    disclaimerShort: 'Local estimation only (Ireland 2025–2026 RTB rules). Not formal legal or financial advice. Verify figures with the Residential Tenancies Board (rtb.ie).',
+    rulesHeading: 'Ireland RTB Legal Basis (2025–2026)',
+    rulesBody1: 'Rent Pressure Zone / National Rent Cap: Annual rent increases are capped at 2% per year pro-rata or the rate of inflation (HICP / CPI under the 2026 framework), whichever is lower. At least 90 clear days written notice is required.',
+    rulesBody2: 'Upfront Cap (Residential Tenancies (No. 2) Act 2021): Landlords cannot require more than 1 month security deposit plus 1 month rent in advance (2 months total, including any holding deposit).',
+    rulesBody3: 'Notice Periods: Day of service is excluded when counting calendar days. Landlords must state a valid statutory ground after 6 months of tenancy.',
+    regionHeading: 'Region Scope & Official Disclaimer',
+    regionNotice: 'Built exclusively for Ireland (IE) residential tenancies. All calculations run 100% locally in your browser with zero uploads. Output is for reference estimation only and is not formal legal, tax, or conveyancing advice. Confirm requirements with the Residential Tenancies Board (RTB) at https://www.rtb.ie.',
+
+    // Standard template & PWA strings
+    share: 'Share',
+    shareCopied: 'App link copied.',
+    shareFailed: 'Unable to share or copy link.',
+    moreApps: 'More apps by TaiOne ↗',
+    moreAppsAria: 'More apps by TaiOne (opens in a new tab)',
+    pastTitle: 'Version history',
+    pastCurrent: 'Current version',
+    pastHint: 'Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.',
+    openPast: 'Open',
+    savePast: 'Download',
+    pastAll: 'Show all versions',
+    pastLoading: 'Loading…',
+    pastEmpty: 'No earlier versions available.',
+    pastUnavailable: 'Connect to the internet and reopen version history to retry.',
+    installApple: 'In Safari, tap Share → Add to Home Screen → Add.',
+    installAndroid: 'In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.',
+    download: 'Download offline HTML',
+    browserUpdates: 'Your browser checks for updates when you open this page.',
+    updates: 'To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.',
+    downloadHelp: 'Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.',
+    fixedVersion: 'This HTML file never updates itself, even online. Download again from the site for future RTB rule updates.',
+    author: 'TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.',
+    feedback: 'Report issue / suggestion / wish',
+    checkUpdate: 'Check for updates and install',
+    checking: 'Checking…',
+    latest: 'Already up to date.',
+    updated: 'Update saved. It will apply next time you open the app.',
+    updateFailed: 'Update failed. Try again when online.'
   }
 };
 
 function matchLanguage(tag) {
   if (!tag) return;
-  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
-  if (base === 'zh') {
-    if (parts.includes('hant')) return 'zh-TW';
-    if (parts.includes('hans')) return 'zh-CN';
-    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  const base = String(tag).toLowerCase().replaceAll('_', '-').split('-')[0];
+  if (base === 'en') return 'en';
+}
+
+function detectLanguage() {
+  return 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { APP_LANGS, messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Ireland Residential Tenancies Board (RTB) rent cap, upfront deposit/advance rule,
+// and termination notice calculation engine.
+// All currency math uses integer Euro cents (1 EUR = 100 cents) for zero rounding drift.
+// All date math uses Date.UTC() for DST immunity.
+
+const LAW_META = Object.freeze({
+  region: 'IE',
+  taxYear: '2025-2026',
+  effectiveFrom: '2025-07-01',
+  reviewDue: '2027-03-01',
+  authority: 'Residential Tenancies Board (RTB) Ireland',
+  officialUrl: 'https://www.rtb.ie'
+});
+
+const MS_PER_DAY = 86_400_000;
+const MAX_RENT_CENTS = 10_000_000; // EUR 100,000.00/mo ceiling
+const STATUTORY_ANNUAL_CAP = 0.02; // 2% per annum pro-rata
+const RENT_REVIEW_NOTICE_DAYS = 90;
+
+// RTB statutory notice tiers (days) by completed tenancy duration
+const LANDLORD_TIERS = Object.freeze([
+  Object.freeze({ id: 'lt6m', minMonths: 0, maxMonths: 6, days: 90, label: 'Less than 6 months' }),
+  Object.freeze({ id: '6m_1y', minMonths: 6, maxMonths: 12, days: 152, label: '6 months to under 1 year' }),
+  Object.freeze({ id: '1y_7y', minMonths: 12, maxMonths: 84, days: 180, label: '1 year to under 7 years' }),
+  Object.freeze({ id: '7y_8y', minMonths: 84, maxMonths: 96, days: 196, label: '7 years to under 8 years' }),
+  Object.freeze({ id: '8y_plus', minMonths: 96, maxMonths: Infinity, days: 224, label: '8 years or more' })
+]);
+
+const TENANT_TIERS = Object.freeze([
+  Object.freeze({ id: 'lt6m', minMonths: 0, maxMonths: 6, days: 28, label: 'Less than 6 months' }),
+  Object.freeze({ id: '6m_1y', minMonths: 6, maxMonths: 12, days: 35, label: '6 months to under 1 year' }),
+  Object.freeze({ id: '1y_2y', minMonths: 12, maxMonths: 24, days: 42, label: '1 year to under 2 years' }),
+  Object.freeze({ id: '2y_4y', minMonths: 24, maxMonths: 48, days: 56, label: '2 years to under 4 years' }),
+  Object.freeze({ id: '4y_8y', minMonths: 48, maxMonths: 96, days: 84, label: '4 years to under 8 years' }),
+  Object.freeze({ id: '8y_plus', minMonths: 96, maxMonths: Infinity, days: 112, label: '8 years or more' })
+]);
+
+const NOTICE_EXCEPTIONS = Object.freeze({
+  standard: Object.freeze({ id: 'standard', days: null, party: 'both' }),
+  student: Object.freeze({ id: 'student', days: 28, party: 'tenant' }),
+  breach: Object.freeze({ id: 'breach', days: 28, party: 'landlord' }),
+  antisocial: Object.freeze({ id: 'antisocial', days: 7, party: 'landlord' })
+});
+
+function toUtcIsoDate(dateObj = new Date()) {
+  const y = dateObj.getUTCFullYear();
+  const m = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function isLawReviewDue(now = new Date()) {
+  const iso = typeof now === 'string' ? now : toUtcIsoDate(now);
+  return iso > LAW_META.reviewDue;
+}
+
+function parseIsoDateUtc(str) {
+  if (typeof str !== 'string') return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str.trim());
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  const ms = Date.UTC(y, mo - 1, d);
+  const check = new Date(ms);
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) {
+    return null;
   }
-  if (Object.hasOwn(messages, base)) return base;
+  return ms;
 }
 
-function detectLanguage(preferences, language) {
-  const primary = preferences?.[0] || language;
-  return matchLanguage(primary) || 'en';
+function formatIsoDateUtc(ms) {
+  return toUtcIsoDate(new Date(ms));
 }
 
-if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+function addUtcDays(ms, days) {
+  return ms + Math.round(days) * MS_PER_DAY;
+}
+
+function daysInUtcMonth(year, monthIndex) {
+  return new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+}
+
+function addUtcMonthsClamped(ms, deltaMonths) {
+  const d = new Date(ms);
+  const y = d.getUTCFullYear();
+  const m = d.getUTCMonth() + deltaMonths;
+  const targetYear = y + Math.floor(m / 12);
+  const targetMonth = ((m % 12) + 12) % 12;
+  const day = Math.min(d.getUTCDate(), daysInUtcMonth(targetYear, targetMonth));
+  return Date.UTC(targetYear, targetMonth, day);
+}
+
+function diffUtcCalendar(startMs, endMs) {
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs) {
+    return { years: 0, months: 0, days: 0, totalMonths: 0, totalDays: 0, invalidOrder: endMs < startMs };
+  }
+  const s = new Date(startMs);
+  const e = new Date(endMs);
+  let years = e.getUTCFullYear() - s.getUTCFullYear();
+  let months = e.getUTCMonth() - s.getUTCMonth();
+  let days = e.getUTCDate() - s.getUTCDate();
+  if (days < 0) {
+    months -= 1;
+    const prevMonthEnd = new Date(Date.UTC(e.getUTCFullYear(), e.getUTCMonth(), 0)).getUTCDate();
+    days += prevMonthEnd;
+  }
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+  const totalMonths = years * 12 + months;
+  const totalDays = Math.round((endMs - startMs) / MS_PER_DAY);
+  return { years, months, days, totalMonths, totalDays, invalidOrder: false };
+}
+
+function clampCents(val, fallback = 0) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(MAX_RENT_CENTS, Math.max(0, Math.round(n)));
+}
+
+function euroToCents(euroVal, fallback = 0) {
+  const n = Number(euroVal);
+  if (!Number.isFinite(n)) return fallback;
+  return clampCents(Math.round(n * 100), fallback);
+}
+
+function clampMonths(val, fallback = 12) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(120, Math.max(1, Math.round(n)));
+}
+
+function clampPct(val, fallback = 0) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(100, Math.max(0, Math.round(n * 100) / 100));
+}
+
+function calculateRentCap(input = {}) {
+  const currentRentCents = clampCents(input.currentRentCents, 185000);
+  const months = clampMonths(input.monthsSinceLastSet, 12);
+  const inflationMode = input.inflationMode === 'custom' ? 'custom' : 'cap2';
+  const customHicpPct = clampPct(input.customHicpPct, 1.5);
+
+  // Statutory 2% per year linear pro-rata: 2% * (months / 12) (e.g. 24 mo = 4.00%).
+  const statutoryFactor = STATUTORY_ANNUAL_CAP * (months / 12);
+  const statutoryPct = +(statutoryFactor * 100).toFixed(4);
+
+  let effectivePct = statutoryPct;
+  let limitingRule = 'cap2';
+  if (inflationMode === 'custom') {
+    if (customHicpPct < statutoryPct) {
+      effectivePct = customHicpPct;
+      limitingRule = 'hicp';
+    }
+  }
+
+  const effectiveRate = Number((effectivePct / 100).toFixed(10));
+  // Floor ensures legal cap is never exceeded by 1 cent due to rounding.
+  const maxIncreaseCents = Math.floor(currentRentCents * effectiveRate);
+  const maxNewRentCents = currentRentCents + maxIncreaseCents;
+  const annualizedIncreaseCents = maxIncreaseCents * 12;
+
+  const hasProposed = input.proposedRentCents !== null && input.proposedRentCents !== undefined && input.proposedRentCents !== '';
+  const proposedRentCents = hasProposed ? clampCents(input.proposedRentCents, 0) : null;
+  const excessRentCents = proposedRentCents === null ? 0 : Math.max(0, proposedRentCents - maxNewRentCents);
+  const proposedCompliant = proposedRentCents === null ? null : proposedRentCents <= maxNewRentCents;
+
+  return {
+    currentRentCents,
+    monthsSinceLastSet: months,
+    inflationMode,
+    customHicpPct,
+    statutoryPct,
+    effectivePct,
+    limitingRule,
+    maxIncreaseCents,
+    maxNewRentCents,
+    annualizedIncreaseCents,
+    underTwelveMonths: months < 12,
+    proposedRentCents,
+    excessRentCents,
+    proposedCompliant
+  };
+}
+
+function calculateUpfrontRule(input = {}) {
+  const monthlyRentCents = clampCents(input.monthlyRentCents, 185000);
+  const isStudent = Boolean(input.isStudentAccommodation);
+  const proposedDepositCents = clampCents(input.proposedDepositCents, monthlyRentCents);
+  const proposedAdvanceCents = clampCents(input.proposedAdvanceCents, monthlyRentCents);
+  const holdingDepositCents = clampCents(input.holdingDepositCents, 0);
+
+  const maxDepositCents = monthlyRentCents;
+  const maxAdvanceCents = isStudent ? null : monthlyRentCents;
+  const maxTotalCents = isStudent ? null : monthlyRentCents * 2;
+
+  const effectiveDepositCents = proposedDepositCents + holdingDepositCents;
+  const totalProposedCents = effectiveDepositCents + proposedAdvanceCents;
+
+  const excessDepositCents = Math.max(0, effectiveDepositCents - maxDepositCents);
+  const excessAdvanceCents = maxAdvanceCents === null ? 0 : Math.max(0, proposedAdvanceCents - maxAdvanceCents);
+  const excessTotalCents = maxTotalCents === null ? 0 : Math.max(0, totalProposedCents - maxTotalCents);
+  const compliant = excessDepositCents === 0 && excessAdvanceCents === 0 && excessTotalCents === 0;
+
+  return {
+    monthlyRentCents,
+    isStudentAccommodation: isStudent,
+    proposedDepositCents,
+    proposedAdvanceCents,
+    holdingDepositCents,
+    effectiveDepositCents,
+    totalProposedCents,
+    maxDepositCents,
+    maxAdvanceCents,
+    maxTotalCents,
+    excessDepositCents,
+    excessAdvanceCents,
+    excessTotalCents,
+    compliant
+  };
+}
+
+function calculateRentReviewNotice(servedDateStr) {
+  const servedMs = parseIsoDateUtc(servedDateStr) ?? parseIsoDateUtc(toUtcIsoDate(new Date()));
+  // Day of service is excluded; 90 clear calendar days must elapse before new rent takes effect.
+  const dayOneMs = addUtcDays(servedMs, 1);
+  const earliestEffectiveMs = addUtcDays(servedMs, RENT_REVIEW_NOTICE_DAYS + 1);
+  const safeEffectiveMs = addUtcDays(servedMs, RENT_REVIEW_NOTICE_DAYS + 3);
+  return {
+    servedDate: formatIsoDateUtc(servedMs),
+    dayOneDate: formatIsoDateUtc(dayOneMs),
+    noticeDays: RENT_REVIEW_NOTICE_DAYS,
+    earliestEffectiveDate: formatIsoDateUtc(earliestEffectiveMs),
+    safeEffectiveDate: formatIsoDateUtc(safeEffectiveMs)
+  };
+}
+
+function findTierForMonths(party, totalMonths) {
+  const tiers = party === 'tenant' ? TENANT_TIERS : LANDLORD_TIERS;
+  return tiers.find(t => totalMonths >= t.minMonths && totalMonths < t.maxMonths) || tiers[tiers.length - 1];
+}
+
+function calculateTerminationNotice(input = {}) {
+  const party = input.party === 'tenant' ? 'tenant' : 'landlord';
+  const todayIso = toUtcIsoDate(new Date());
+  const servedMs = parseIsoDateUtc(input.servedDate) ?? parseIsoDateUtc(todayIso);
+  const defaultStartMs = addUtcMonthsClamped(servedMs, -18);
+  const startMs = parseIsoDateUtc(input.startDate) ?? defaultStartMs;
+  const duration = diffUtcCalendar(startMs, servedMs);
+
+  let exceptionMode = Object.hasOwn(NOTICE_EXCEPTIONS, input.exceptionMode) ? input.exceptionMode : 'standard';
+  if (exceptionMode !== 'standard' && NOTICE_EXCEPTIONS[exceptionMode].party !== party) {
+    exceptionMode = 'standard';
+  }
+
+  const tier = findTierForMonths(party, duration.totalMonths);
+  const noticeDays = exceptionMode === 'standard' ? tier.days : NOTICE_EXCEPTIONS[exceptionMode].days;
+
+  // Day of service excluded -> Day 1 = served + 1 -> Final day of notice period = served + noticeDays.
+  const dayOneMs = addUtcDays(servedMs, 1);
+  const minTerminationMs = addUtcDays(servedMs, noticeDays);
+  const safeTerminationMs = addUtcDays(servedMs, noticeDays + 2);
+
+  return {
+    party,
+    startDate: formatIsoDateUtc(startMs),
+    servedDate: formatIsoDateUtc(servedMs),
+    duration,
+    tier,
+    exceptionMode,
+    noticeDays,
+    dayOneDate: formatIsoDateUtc(dayOneMs),
+    minTerminationDate: formatIsoDateUtc(minTerminationMs),
+    safeTerminationDate: formatIsoDateUtc(safeTerminationMs),
+    tiers: party === 'tenant' ? TENANT_TIERS : LANDLORD_TIERS
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    LANDLORD_TIERS,
+    TENANT_TIERS,
+    NOTICE_EXCEPTIONS,
+    RENT_REVIEW_NOTICE_DAYS,
+    toUtcIsoDate,
+    isLawReviewDue,
+    parseIsoDateUtc,
+    formatIsoDateUtc,
+    addUtcDays,
+    addUtcMonthsClamped,
+    diffUtcCalendar,
+    clampCents,
+    euroToCents,
+    clampMonths,
+    clampPct,
+    calculateRentCap,
+    calculateUpfrontRule,
+    calculateRentReviewNotice,
+    findTierForMonths,
+    calculateTerminationNotice
+  };
+}
 </script>
 <script>
 'use strict';
 
 const el = id => document.getElementById(id);
-const storageKey = 'ie-rtb-rent.language';
-const language = el('language');
+const STATE_KEY = 'ie-rtb-rent.state.v1';
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const TODAY_ISO = toUtcIsoDate(new Date());
+const DEFAULT_START_ISO = formatIsoDateUtc(addUtcMonthsClamped(parseIsoDateUtc(TODAY_ISO), -18));
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  mode: 'rent',
+  currentRentCents: 185000,
+  monthsSinceLastSet: 12,
+  inflationMode: 'cap2',
+  customHicpPct: 1.5,
+  proposedRentCents: null,
+  reviewServedDate: TODAY_ISO,
+  proposedDepositCents: 185000,
+  proposedAdvanceCents: 185000,
+  holdingDepositCents: 0,
+  isStudentAccommodation: false,
+  party: 'landlord',
+  startDate: DEFAULT_START_ISO,
+  servedDate: TODAY_ISO,
+  exceptionMode: 'standard'
+});
+
+let state = loadState();
+let undoSnapshot = null;
 let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
+
+function normalizeState(raw = {}) {
+  const mode = raw.mode === 'notice' ? 'notice' : 'rent';
+  const currentRentCents = clampCents(raw.currentRentCents, DEFAULT_STATE.currentRentCents);
+  const monthsSinceLastSet = clampMonths(raw.monthsSinceLastSet, 12);
+  const inflationMode = raw.inflationMode === 'custom' ? 'custom' : 'cap2';
+  const customHicpPct = clampPct(raw.customHicpPct, 1.5);
+  const hasProposed = raw.proposedRentCents !== null && raw.proposedRentCents !== undefined && raw.proposedRentCents !== '';
+  const proposedRentCents = hasProposed ? clampCents(raw.proposedRentCents, 0) : null;
+  const reviewServedDate = parseIsoDateUtc(raw.reviewServedDate) ? raw.reviewServedDate : TODAY_ISO;
+  const proposedDepositCents = clampCents(raw.proposedDepositCents, currentRentCents);
+  const proposedAdvanceCents = clampCents(raw.proposedAdvanceCents, currentRentCents);
+  const holdingDepositCents = clampCents(raw.holdingDepositCents, 0);
+  const isStudentAccommodation = Boolean(raw.isStudentAccommodation);
+  const party = raw.party === 'tenant' ? 'tenant' : 'landlord';
+  const servedDate = parseIsoDateUtc(raw.servedDate) ? raw.servedDate : TODAY_ISO;
+  const startDate = parseIsoDateUtc(raw.startDate) ? raw.startDate : DEFAULT_START_ISO;
+  let exceptionMode = Object.hasOwn(NOTICE_EXCEPTIONS, raw.exceptionMode) ? raw.exceptionMode : 'standard';
+  if (exceptionMode !== 'standard' && NOTICE_EXCEPTIONS[exceptionMode].party !== party) {
+    exceptionMode = 'standard';
+  }
+  return {
+    schemaVersion: 1,
+    mode,
+    currentRentCents,
+    monthsSinceLastSet,
+    inflationMode,
+    customHicpPct,
+    proposedRentCents,
+    reviewServedDate,
+    proposedDepositCents,
+    proposedAdvanceCents,
+    holdingDepositCents,
+    isStudentAccommodation,
+    party,
+    startDate,
+    servedDate,
+    exceptionMode
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return normalizeState(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeState(DEFAULT_STATE);
+    return normalizeState(parsed);
+  } catch {
+    return normalizeState(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage restrictions cleanly.
+  }
+}
+
+function hasCustomCalculation() {
+  return JSON.stringify(state) !== JSON.stringify(normalizeState(DEFAULT_STATE));
+}
+if (typeof window !== 'undefined') window.hasCustomCalculation = hasCustomCalculation;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 2000;
   clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
   if (typeof toast.showPopover === 'function') {
     try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     try { toast.showPopover(); } catch {}
   }
   toast.classList.add('show');
   toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
     if (typeof toast.hidePopover === 'function') {
       try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     }
   }, durationMs);
 }
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
 
-function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+function formatEur(cents) {
+  const eur = Math.round(cents) / 100;
+  return '€' + eur.toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatSignedEur(cents) {
+  const abs = Math.abs(Math.round(cents));
+  return (cents >= 0 ? '+' : '−') + formatEur(abs);
+}
+
+function formatEuroInput(cents) {
+  const eur = cents / 100;
+  return Number.isInteger(eur) ? String(eur) : eur.toFixed(2);
+}
+
+function initStaticLabels() {
+  const t = messages.en;
+  document.documentElement.lang = 'en';
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('version').textContent = RELEASE;
+  const reviewBanner = el('lawReviewBanner');
+  if (reviewBanner) reviewBanner.hidden = !isLawReviewDue(new Date());
+
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
   const moreApps = el('moreApps');
   if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
   const fb = el('feedback');
   if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
-    const params = new URLSearchParams({ app: 'ie-rtb-rent', v: ver, lang: code });
+    const params = new URLSearchParams({ app: 'ie-rtb-rent', v: RELEASE, lang: 'en' });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
 }
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+
+function buildSummaryText() {
+  const t = messages.en;
+  if (state.mode === 'rent') {
+    const cap = calculateRentCap(state);
+    const up = calculateUpfrontRule({
+      monthlyRentCents: cap.maxNewRentCents,
+      proposedDepositCents: state.proposedDepositCents,
+      proposedAdvanceCents: state.proposedAdvanceCents,
+      holdingDepositCents: state.holdingDepositCents,
+      isStudentAccommodation: state.isStudentAccommodation
+    });
+    const rev = calculateRentReviewNotice(state.reviewServedDate);
+    const lines = [
+      `IE RTB Rent Cap Summary (${LAW_META.taxYear})`,
+      `Current rent: ${formatEur(cap.currentRentCents)} / mo`,
+      `Months since last set: ${cap.monthsSinceLastSet} mo`,
+      `Allowable cap: +${cap.effectivePct.toFixed(2)}% (${cap.limitingRule === 'hicp' ? 'HICP/CPI' : '2%/yr statutory cap'})`,
+      `Max increase: +${formatEur(cap.maxIncreaseCents)} / mo (+${formatEur(cap.annualizedIncreaseCents)} / yr)`,
+      `Max legal new rent: ${formatEur(cap.maxNewRentCents)} / mo`,
+      `Max deposit (1 mo) + Max advance (1 mo): ${formatEur(up.maxDepositCents)} + ${up.maxAdvanceCents === null ? 'Optional (Student)' : formatEur(up.maxAdvanceCents)}`,
+      `90-day Rent Review earliest effective date: ${rev.earliestEffectiveDate} (served ${rev.servedDate})`,
+      t.disclaimerShort
+    ];
+    return lines.join('\n');
   }
-  translate();
+
+  const notice = calculateTerminationNotice(state);
+  const d = notice.duration;
+  const lines = [
+    `IE RTB Termination Notice Summary (${LAW_META.taxYear})`,
+    `Party: ${notice.party === 'landlord' ? 'Landlord to Tenant' : 'Tenant to Landlord'}`,
+    `Tenancy start: ${notice.startDate} | Notice served: ${notice.servedDate}`,
+    `Duration on service date: ${d.years}y ${d.months}m ${d.days}d (${notice.tier.label})`,
+    `Required notice: ${notice.noticeDays} days (${notice.exceptionMode === 'standard' ? 'Standard tier' : notice.exceptionMode})`,
+    `Day 1 (day after service): ${notice.dayOneDate}`,
+    `Earliest termination date: ${notice.minTerminationDate}`,
+    `Recommended safe date (+2d): ${notice.safeTerminationDate}`,
+    t.disclaimerShort
+  ];
+  return lines.join('\n');
+}
+
+function renderTierChips(notice) {
+  const wrap = el('tierChips');
+  const tiers = notice.tiers;
+  wrap.replaceChildren();
+  for (const tier of tiers) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip-btn';
+    btn.textContent = tier.label
+      .replaceAll('Less than ', '<')
+      .replaceAll(' to under ', '–')
+      .replaceAll(' or more', '+')
+      .replaceAll(' years', 'y')
+      .replaceAll(' year', 'y')
+      .replaceAll(' months', 'm');
+    btn.setAttribute('aria-pressed', String(notice.exceptionMode === 'standard' && tier.id === notice.tier.id));
+    btn.onclick = () => {
+      const servedMs = parseIsoDateUtc(state.servedDate) ?? parseIsoDateUtc(TODAY_ISO);
+      const targetMonths = tier.minMonths + (tier.maxMonths === Infinity ? 12 : Math.max(2, Math.floor((tier.maxMonths - tier.minMonths) / 2)));
+      const nextStart = formatIsoDateUtc(addUtcMonthsClamped(servedMs, -targetMonths));
+      state = normalizeState({ ...state, startDate: nextStart, exceptionMode: 'standard' });
+      saveState();
+      render();
+    };
+    wrap.append(btn);
+  }
+}
+
+function render() {
+  const t = messages.en;
+  const isNotice = state.mode === 'notice';
+
+  el('tabRent').setAttribute('aria-selected', String(!isNotice));
+  el('tabRent').setAttribute('aria-pressed', String(!isNotice));
+  el('tabNotice').setAttribute('aria-selected', String(isNotice));
+  el('tabNotice').setAttribute('aria-pressed', String(isNotice));
+
+  el('rentInputs').hidden = isNotice;
+  el('noticeInputs').hidden = !isNotice;
+  el('rentSummaryPanel').hidden = isNotice;
+  el('noticeSummaryPanel').hidden = !isNotice;
+
+  if (!isNotice) {
+    const cap = calculateRentCap(state);
+    const up = calculateUpfrontRule({
+      monthlyRentCents: cap.maxNewRentCents,
+      proposedDepositCents: state.proposedDepositCents,
+      proposedAdvanceCents: state.proposedAdvanceCents,
+      holdingDepositCents: state.holdingDepositCents,
+      isStudentAccommodation: state.isStudentAccommodation
+    });
+    const rev = calculateRentReviewNotice(state.reviewServedDate);
+
+    // Sync inputs cleanly
+    if (document.activeElement !== el('currentRentInput')) {
+      el('currentRentInput').value = formatEuroInput(state.currentRentCents);
+    }
+    if (document.activeElement !== el('monthsInput')) {
+      el('monthsInput').value = String(state.monthsSinceLastSet);
+    }
+    el('reviewServedInput').value = state.reviewServedDate;
+    for (const btn of document.querySelectorAll('[data-months]')) {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.months) === state.monthsSinceLastSet));
+    }
+    el('under12Warn').hidden = !cap.underTwelveMonths;
+
+    el('infModeCap2').setAttribute('aria-pressed', String(state.inflationMode === 'cap2'));
+    el('infModeCustom').setAttribute('aria-pressed', String(state.inflationMode === 'custom'));
+    const isCustom = state.inflationMode === 'custom';
+    el('customHicpRow').hidden = !isCustom;
+    el('proposedOnlyRow').hidden = isCustom;
+    if (document.activeElement !== el('hicpInput')) el('hicpInput').value = String(state.customHicpPct);
+    const propStr = state.proposedRentCents === null ? '' : formatEuroInput(state.proposedRentCents);
+    if (document.activeElement !== el('proposedRentInput')) el('proposedRentInput').value = propStr;
+    if (document.activeElement !== el('proposedRentDirect')) el('proposedRentDirect').value = propStr;
+
+    if (document.activeElement !== el('depositInput')) el('depositInput').value = formatEuroInput(state.proposedDepositCents);
+    if (document.activeElement !== el('advanceInput')) el('advanceInput').value = formatEuroInput(state.proposedAdvanceCents);
+    if (document.activeElement !== el('holdingInput')) el('holdingInput').value = formatEuroInput(state.holdingDepositCents);
+    el('studentUpfrontBtn').setAttribute('aria-pressed', String(state.isStudentAccommodation));
+
+    // Hero & Status
+    el('heroLabel').textContent = t.rentHeroLabel;
+    el('heroOutput').textContent = formatEur(cap.maxNewRentCents);
+    el('heroSub').textContent = t.rentHeroSub
+      .replace('{pct}', cap.effectivePct.toFixed(2))
+      .replace('{inc}', formatEur(cap.maxIncreaseCents))
+      .replace('{annual}', formatEur(cap.annualizedIncreaseCents));
+
+    const pill = el('statusPill');
+    pill.classList.remove('is-warn', 'is-danger');
+    if (cap.proposedRentCents !== null) {
+      if (cap.proposedCompliant) {
+        pill.textContent = t.pillCompliant;
+      } else {
+        pill.textContent = t.pillOverCap.replace('{excess}', formatEur(cap.excessRentCents));
+        pill.classList.add('is-danger');
+      }
+    } else if (cap.limitingRule === 'hicp') {
+      pill.textContent = t.pillHicp.replace('{pct}', cap.effectivePct.toFixed(2));
+      pill.classList.add('is-warn');
+    } else {
+      pill.textContent = t.pillCap2;
+    }
+
+    el('bdLabel1').textContent = t.bdCurrentRent;
+    el('bdVal1').textContent = formatEur(cap.currentRentCents);
+    el('bdLabel2').textContent = t.bdMaxIncrease;
+    el('bdVal2').textContent = formatSignedEur(cap.maxIncreaseCents);
+    el('bdLabel3').textContent = t.upfrontMaxDeposit;
+    el('bdVal3').textContent = formatEur(up.maxDepositCents);
+    el('bdLabel4').textContent = t.upfrontMaxAdvance;
+    el('bdVal4').textContent = up.maxAdvanceCents === null ? 'Opt. (Student)' : formatEur(up.maxAdvanceCents);
+
+    // Upfront & 90-day panel
+    el('valMaxTotal').textContent = up.maxTotalCents === null ? '1 mo dep + opt.' : formatEur(up.maxTotalCents);
+    el('valReviewDate').textContent = rev.earliestEffectiveDate;
+    el('reviewSafeNote').textContent = t.reviewSafeNote.replace('{safe}', rev.safeEffectiveDate) +
+      (state.isStudentAccommodation ? ' · ' + t.upfrontStudentNote : '');
+
+    const upBadge = el('upfrontBadge');
+    upBadge.classList.remove('is-danger', 'is-warn');
+    if (up.compliant) {
+      upBadge.textContent = t.upfrontCompliant;
+    } else {
+      const over = Math.max(up.excessTotalCents, up.excessDepositCents + up.excessAdvanceCents);
+      upBadge.textContent = t.upfrontExceeds.replace('{excess}', formatEur(over));
+      upBadge.classList.add('is-danger');
+    }
+
+    el('printMetaBar').textContent = `Inputs: Current rent ${formatEur(cap.currentRentCents)} · ${cap.monthsSinceLastSet} mo · Cap ${cap.effectivePct.toFixed(2)}% · Review served ${rev.servedDate}`;
+  } else {
+    const notice = calculateTerminationNotice(state);
+    el('partyLandlord').setAttribute('aria-pressed', String(notice.party === 'landlord'));
+    el('partyTenant').setAttribute('aria-pressed', String(notice.party === 'tenant'));
+    el('tenancyStartInput').value = notice.startDate;
+    el('noticeServedInput').value = notice.servedDate;
+    el('dateOrderWarn').hidden = !notice.duration.invalidOrder;
+
+    const d = notice.duration;
+    el('durationReadout').textContent = `${d.years} yr ${d.months} mo ${d.days} d`;
+    renderTierChips(notice);
+
+    // Filter exceptions by party
+    for (const btn of document.querySelectorAll('[data-ex]')) {
+      const ex = btn.dataset.ex;
+      const info = NOTICE_EXCEPTIONS[ex];
+      btn.hidden = info.party !== 'both' && info.party !== notice.party;
+      btn.setAttribute('aria-pressed', String(ex === notice.exceptionMode));
+    }
+
+    el('heroLabel').textContent = t.noticeHeroLabel;
+    el('heroOutput').textContent = `${notice.noticeDays} days`;
+    el('heroSub').textContent = t.noticeHeroSub
+      .replace('{minDate}', notice.minTerminationDate)
+      .replace('{safeDate}', notice.safeTerminationDate);
+
+    const pill = el('statusPill');
+    pill.classList.remove('is-warn', 'is-danger');
+    pill.textContent = notice.party === 'landlord' ? t.partyLandlord : t.partyTenant;
+    if (notice.exceptionMode !== 'standard') pill.classList.add('is-warn');
+
+    el('bdLabel1').textContent = 'Tenancy length';
+    el('bdVal1').textContent = `${d.years}y ${d.months}m`;
+    el('bdLabel2').textContent = t.dayOneLabel;
+    el('bdVal2').textContent = notice.dayOneDate;
+    el('bdLabel3').textContent = 'Earliest end';
+    el('bdVal3').textContent = notice.minTerminationDate;
+    el('bdLabel4').textContent = 'Safe (+2 days)';
+    el('bdVal4').textContent = notice.safeTerminationDate;
+
+    el('noticeRuleBadge').textContent = notice.exceptionMode === 'standard' ? notice.tier.label : `Exception: ${notice.exceptionMode}`;
+
+    const tbody = el('tierTableBody');
+    tbody.replaceChildren();
+    for (const tier of notice.tiers) {
+      const tr = document.createElement('tr');
+      if (notice.exceptionMode === 'standard' && tier.id === notice.tier.id) {
+        tr.className = 'is-active';
+      }
+      const tdLabel = document.createElement('td');
+      tdLabel.textContent = tier.label;
+      const tdDays = document.createElement('td');
+      tdDays.textContent = `${tier.days} days`;
+      tr.append(tdLabel, tdDays);
+      tbody.append(tr);
+    }
+
+    el('printMetaBar').textContent = `Inputs: ${notice.party === 'landlord' ? 'Landlord' : 'Tenant'} · Start ${notice.startDate} · Served ${notice.servedDate} (${d.years}y ${d.months}m ${d.days}d)`;
+  }
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-mode]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, mode: btn.dataset.mode });
+    saveState();
+    render();
+  };
+}
+
+function setCurrentRentCents(cents) {
+  const prevRent = state.currentRentCents;
+  const clamped = clampCents(cents, 0);
+  const next = { ...state, currentRentCents: clamped };
+  if (state.proposedDepositCents === prevRent) next.proposedDepositCents = clamped;
+  if (state.proposedAdvanceCents === prevRent) next.proposedAdvanceCents = clamped;
+  state = normalizeState(next);
+  saveState();
+  render();
+}
+
+el('rentDown').onclick = () => setCurrentRentCents(Math.max(0, state.currentRentCents - 5000));
+el('rentUp').onclick = () => setCurrentRentCents(state.currentRentCents + 5000);
+el('currentRentInput').oninput = () => {
+  const raw = el('currentRentInput').value.trim();
+  setCurrentRentCents(raw === '' ? 0 : euroToCents(raw, 0));
 };
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+el('currentRentInput').onblur = () => { el('currentRentInput').value = formatEuroInput(state.currentRentCents); };
+
+for (const btn of document.querySelectorAll('[data-rent-preset]')) {
+  btn.onclick = () => setCurrentRentCents(euroToCents(btn.dataset.rentPreset, 185000));
+}
+
+el('monthsInput').oninput = () => {
+  const raw = el('monthsInput').value.trim();
+  if (raw === '') return;
+  state = normalizeState({ ...state, monthsSinceLastSet: Number(raw) });
+  saveState();
+  render();
+};
+el('monthsInput').onblur = () => { el('monthsInput').value = String(state.monthsSinceLastSet); };
+
+for (const btn of document.querySelectorAll('[data-months]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, monthsSinceLastSet: Number(btn.dataset.months) });
+    saveState();
+    render();
+  };
+}
+
+el('reviewServedInput').onchange = () => {
+  state = normalizeState({ ...state, reviewServedDate: el('reviewServedInput').value });
+  saveState();
+  render();
+};
+
+for (const btn of document.querySelectorAll('[data-inf]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, inflationMode: btn.dataset.inf });
+    saveState();
+    render();
+  };
+}
+
+el('hicpInput').oninput = () => {
+  const raw = el('hicpInput').value.trim();
+  if (raw === '') return;
+  state = normalizeState({ ...state, customHicpPct: Number(raw) });
+  saveState();
+  render();
+};
+
+function handleProposedRentInput(inputEl) {
+  const raw = inputEl.value.trim();
+  const next = raw === '' ? null : euroToCents(raw, 0);
+  state = normalizeState({ ...state, proposedRentCents: next });
+  saveState();
+  render();
+}
+el('proposedRentInput').oninput = () => handleProposedRentInput(el('proposedRentInput'));
+el('proposedRentDirect').oninput = () => handleProposedRentInput(el('proposedRentDirect'));
+
+el('depositInput').oninput = () => {
+  const raw = el('depositInput').value.trim();
+  state = normalizeState({ ...state, proposedDepositCents: raw === '' ? 0 : euroToCents(raw, 0) });
+  saveState();
+  render();
+};
+el('advanceInput').oninput = () => {
+  const raw = el('advanceInput').value.trim();
+  state = normalizeState({ ...state, proposedAdvanceCents: raw === '' ? 0 : euroToCents(raw, 0) });
+  saveState();
+  render();
+};
+el('holdingInput').oninput = () => {
+  const raw = el('holdingInput').value.trim();
+  state = normalizeState({ ...state, holdingDepositCents: raw === '' ? 0 : euroToCents(raw, 0) });
+  saveState();
+  render();
+};
+el('studentUpfrontBtn').onclick = () => {
+  state = normalizeState({ ...state, isStudentAccommodation: !state.isStudentAccommodation });
+  saveState();
+  render();
+};
+
+for (const btn of document.querySelectorAll('[data-party]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, party: btn.dataset.party });
+    saveState();
+    render();
+  };
+}
+
+el('tenancyStartInput').onchange = () => {
+  state = normalizeState({ ...state, startDate: el('tenancyStartInput').value });
+  saveState();
+  render();
+};
+el('noticeServedInput').onchange = () => {
+  state = normalizeState({ ...state, servedDate: el('noticeServedInput').value });
+  saveState();
+  render();
+};
+
+for (const btn of document.querySelectorAll('[data-ex]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, exceptionMode: btn.dataset.ex });
+    saveState();
+    render();
+  };
+}
+
+el('copySummary').onclick = async () => {
+  const t = messages.en;
+  const text = buildSummaryText();
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copiedToast);
+      return;
+    }
+  } catch {}
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.copiedToast : t.copyFailedToast);
+  } catch {
+    showToast(t.copyFailedToast);
+  }
+};
+
+el('printBtn').onclick = () => {
+  window.print();
+};
+
+el('sampleBtn').onclick = () => {
+  undoSnapshot = { ...state };
+  if (state.mode === 'rent') {
+    state = normalizeState({
+      ...state,
+      currentRentCents: 220000,
+      monthsSinceLastSet: 24,
+      inflationMode: 'custom',
+      customHicpPct: 3.1,
+      proposedRentCents: 235000
+    });
+    el('rentAdvanced').open = true;
+  } else {
+    const servedMs = parseIsoDateUtc(TODAY_ISO);
+    state = normalizeState({
+      ...state,
+      party: 'landlord',
+      startDate: formatIsoDateUtc(addUtcMonthsClamped(servedMs, -30)),
+      servedDate: TODAY_ISO,
+      exceptionMode: 'standard'
+    });
+  }
+  saveState();
+  render();
+  showToast(messages.en.sampleToast, { durationMs: 3600, canUndo: true });
+};
+
+el('resetBtn').onclick = () => {
+  undoSnapshot = { ...state };
+  state = normalizeState(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages.en.resetToast, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!undoSnapshot) return;
+  state = normalizeState(undoSnapshot);
+  undoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
 el('help').onclick = () => dialog.showModal();
+
 const shareBtn = el('share');
 if (shareBtn) {
-  // For result/interactive apps, move #share to the main page and include a readable summary (R053/R102).
   shareBtn.onclick = async () => {
-    const code = choice || detectLanguage(navigator.languages, navigator.language);
-    const t = messages[code];
+    const t = messages.en;
     const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
     const title = document.title;
     const summary = url ? `${title} — ${url}` : title;
@@ -896,37 +2210,37 @@ if (shareBtn) {
         if (err && err.name === 'AbortError') return;
       }
     }
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         await navigator.clipboard.writeText(summary);
         showToast(t.shareCopied);
         return;
-      } catch {}
-    }
-    try {
-      const area = document.createElement('textarea');
-      area.value = summary;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.append(area);
-      area.select();
-      const ok = document.execCommand('copy');
-      area.remove();
-      showToast(ok ? t.shareCopied : t.shareFailed);
-    } catch {
-      showToast(t.shareFailed);
-    }
+      }
+    } catch {}
+    showToast(t.shareFailed);
   };
 }
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+initStaticLabels();
+render();
 </script>
 </body>
 </html>
