@@ -42,3 +42,11 @@
 ## 待辦與後續維護提醒（Beta → 正式版）
 
 - 摘除 `Beta` 轉正式版前：補齊 18 語系 `locales.js` UI 翻譯（含把 `app.js` 少數殘留英文標籤移入 `locales.js`）、合併 `#proposedRentInput`/`#proposedRentDirect` 單一輸入框，並依 `PERSONA-QA.md` 執行假人驗貨。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T14:46:51.164Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/ie-rtb-rent（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/ie-rtb-rent/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs ie-rtb-rent --sync --queue` 投遞至 `webApps` 待合批收錄。
