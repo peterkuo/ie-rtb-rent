@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "ie-rtb-rent",
+  "defaultLang": "en",
+  "accent": "#15803d",
+  "accentSoft": "#f0fdf4",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "b1f6c4006c272820880a980ae038f545d3aeb3111d66d20eea2b5787b64022e1",
+    "site.js": "efcb3e21744fab18cd611599439409b1d36e86f4228f8138dcce1afede78aa48",
+    "download.js": "73acfc1b1e3fc74066676f47d745f29fa773035862703c6aca89652331a0df1c",
+    "style.css": "6dc47ba2900f919a922f54e076063c4ced81728705e352092bdb1be36ae33448"
+  }
+}

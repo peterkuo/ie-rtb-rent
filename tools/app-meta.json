@@ -1,0 +1,68 @@
+{
+  "slug": "ie-rtb-rent",
+  "region": "IE",
+  "modelFamily": "M11",
+  "defaultLang": "en",
+  "themeColor": "#15803d",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "IE RTB Rent Cap Calc (2026)",
+  "displayNameZh": "愛爾蘭 RTB 全國漲租上限（2026）",
+  "shortName": "IE RTB Rent Calc",
+  "descriptionEn": "Calculate Ireland 2026 RTB nationwide rent increase caps offline (effective 1 March 2026): lower of 2%/yr pro-rata or CPI inflation, HALF_UP rounding, proposed rent check, 1+1 month deposit & advance limit, and 90-day notice rule.",
+  "langs": ["en", "zh-TW"],
+  "presets": {
+    "dublin2000": {
+      "currentMonthlyRentEur": "2000.00",
+      "cpiInflationPct": "2.50",
+      "monthsSinceLastSet": "12",
+      "proposedNewRentEur": "0.00",
+      "tenancyType": "standard"
+    },
+    "lowCpi": {
+      "currentMonthlyRentEur": "2000.00",
+      "cpiInflationPct": "1.50",
+      "monthsSinceLastSet": "12",
+      "proposedNewRentEur": "0.00",
+      "tenancyType": "standard"
+    },
+    "twoYear": {
+      "currentMonthlyRentEur": "2200.00",
+      "cpiInflationPct": "3.10",
+      "monthsSinceLastSet": "24",
+      "proposedNewRentEur": "2350.00",
+      "tenancyType": "standard"
+    },
+    "student1200": {
+      "currentMonthlyRentEur": "1200.00",
+      "cpiInflationPct": "2.50",
+      "monthsSinceLastSet": "12",
+      "proposedNewRentEur": "0.00",
+      "tenancyType": "student_accom"
+    }
+  },
+  "directoryNames": {
+    "en": "IE RTB Rent & Notice Calc (Ireland)",
+    "zh-TW": "愛爾蘭 RPZ 漲租與 RTB 通知期",
+    "zh-CN": "爱尔兰 RPZ 涨租与 RTB 通知期",
+    "ja": "アイルランドRTB家賃上限・退去通知",
+    "ko": "아일랜드 RTB 임대료·해지 통지 계산기",
+    "es": "Alquiler RTB y preaviso (Irlanda)",
+    "pt": "Renda RTB e aviso prévio (Irlanda)",
+    "fr": "Loyer RTB et préavis (Irlande)",
+    "de": "RTB-Miete & Kündigungsfrist (Irland)",
+    "it": "Affitto RTB e preavviso (Irlanda)",
+    "ru": "Аренда RTB и срок уведомления (Ирландия)",
+    "tr": "İrlanda RTB Kira ve Bildirim Süresi",
+    "ar": "حاسبة إيجار وإشعار RTB (أيرلندا)",
+    "hi": "आयरलैंड RTB किराया व नोटिस कैलकुलेटर",
+    "bn": "আয়ারল্যান্ড RTB ভাড়া ও নোটিশ হিসাব",
+    "id": "Sewa RTB & Masa Pemberitahuan (Irlandia)",
+    "vi": "Tính giá thuê & báo trước RTB (Ireland)",
+    "th": "คำนวณค่าเช่าและแจ้งล่วงหน้า RTB (ไอร์แลนด์)"
+  },
+  "lawScopeZh": "愛爾蘭 RTB 2026 年 3 月 1 日起全國漲租上限（每年 2% 按比例與 CPI 通膨取低者、HALF_UP 四捨五入、1+1 個月押金預付上限與 90 天書面通知期）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "愛爾蘭 RTB 2026 全國 2%/CPI 漲租上限、提案租金合規檢核、1+1 押金預付限制與 90 天通知期即時試算、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（最高合法新租金、每月最大漲幅、1+1 初期上限）與完整明細",
+  "phoneReasonZh": "行動裝置快速核對愛爾蘭 2026 全國 CPI/2% 漲租上限與房東漲租提案是否超標",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 RTB 全國漲租條文、1+1 押金限制、CSV 匯出與 A4 列印存檔"
+}

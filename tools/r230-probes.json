@@ -1,0 +1,259 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": null,
+    "grouped": [
+      "2,000.00",
+      null
+    ],
+    "min": "100",
+    "max": "10000000",
+    "extra": [
+      [
+        "1800",
+        180000
+      ],
+      [
+        "2000.00",
+        200000
+      ],
+      [
+        "1850.25",
+        185025
+      ],
+      [
+        "100000.00",
+        10000000
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "2000.123",
+        null
+      ]
+    ],
+    "basis": "IE-RTB-RENT: Strict positive EUR monthly rent parser (1.00..100000.00, 2 decimal places / cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "currentMonthlyRentField": {
+      "field": "currentMonthlyRentEur",
+      "outputId": "maxNewMonthlyRentEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1800.00",
+        183600
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-100.00",
+          null
+        ],
+        [
+          "100000.01",
+          null
+        ],
+        [
+          "2,000.00",
+          null
+        ],
+        [
+          "2000.123",
+          null
+        ]
+      ],
+      "basis": "Current monthly rent in EUR (1.00..100000.00, ungrouped, <=2dp)"
+    },
+    "cpiInflationField": {
+      "field": "cpiInflationPct",
+      "outputId": "allowedPctBps",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1.50",
+        150
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-0.10",
+          null
+        ],
+        [
+          "100.01",
+          null
+        ],
+        [
+          "1,000.00",
+          null
+        ],
+        [
+          "1.555",
+          null
+        ]
+      ],
+      "basis": "Official CPI inflation % (0.00..100.00, ungrouped, <=2dp)"
+    },
+    "monthsSinceLastSetField": {
+      "field": "monthsSinceLastSet",
+      "outputId": "statutoryCapBps",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "24",
+        400
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "11",
+          null
+        ],
+        [
+          "121",
+          null
+        ],
+        [
+          "12.5",
+          null
+        ]
+      ],
+      "basis": "Months since rent last set (integer 12..120)"
+    },
+    "proposedNewRentField": {
+      "field": "proposedNewRentEur",
+      "outputId": "proposedExcessEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "2150.00",
+        11000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "100000.01",
+          null
+        ],
+        [
+          "2,150.00",
+          null
+        ],
+        [
+          "2150.123",
+          null
+        ]
+      ],
+      "basis": "Optional proposed new monthly rent in EUR (0.00..100000.00, ungrouped, <=2dp)"
+    },
+    "tenancyTypeField": {
+      "field": "tenancyType",
+      "outputId": "maxAdvanceRentEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "student_accom",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "commercial",
+          null
+        ],
+        [
+          "rpz",
+          null
+        ]
+      ],
+      "basis": "Tenancy type enum (standard / student_accom)"
+    }
+  },
+  "boundaries": {
+    "cpi2PctCapCliff": {
+      "field": "cpiInflationPct",
+      "outputId": "isCpiLimiting",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "1.99",
+        true
+      ],
+      "at": [
+        "2.00",
+        false
+      ],
+      "after": [
+        "2.01",
+        false
+      ],
+      "basis": "Post-March 1, 2026 nationwide cap: CPI < 2.00% limits increase (isCpiLimiting=true); CPI >= 2.00% hits 2.00% statutory cap (isCpiLimiting=false)"
+    },
+    "proposedRentCapCliff": {
+      "field": "proposedNewRentEur",
+      "outputId": "proposedExceedsCap",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "2039.99",
+        false
+      ],
+      "at": [
+        "2040.00",
+        false
+      ],
+      "after": [
+        "2040.01",
+        true
+      ],
+      "basis": "Proposed rent compliance on default EUR 2,000.00 (cap EUR 2,040.00): <= 2,040.00 is compliant (false); 2,040.01 exceeds cap (true)"
+    },
+    "monthsProRataCliff": {
+      "field": "monthsSinceLastSet",
+      "outputId": "statutoryCapBps",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "12",
+        200
+      ],
+      "at": [
+        "18",
+        300
+      ],
+      "after": [
+        "24",
+        400
+      ],
+      "basis": "Pro-rata 2%/yr statutory cap: 12 mo = 200 bps (2.00%), 18 mo = 300 bps (3.00%), 24 mo = 400 bps (4.00%)"
+    }
+  }
+}

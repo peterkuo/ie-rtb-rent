@@ -1,0 +1,69 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "IE-RTB-RENT: Strict positive EUR monthly rent parser (1.00..100000.00, 2 decimal places / cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "currentMonthlyRentField": {
+      "kind": "field",
+      "basis": "Current monthly rent in EUR (1.00..100000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "cpiInflationField": {
+      "kind": "field",
+      "basis": "Official CPI inflation % (0.00..100.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "monthsSinceLastSetField": {
+      "kind": "field",
+      "basis": "Months since rent last set (integer 12..120)",
+      "regional": true
+    },
+    "proposedNewRentField": {
+      "kind": "field",
+      "basis": "Optional proposed new monthly rent in EUR (0.00..100000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "tenancyTypeField": {
+      "kind": "field",
+      "basis": "Tenancy type enum (standard / student_accom)",
+      "regional": true
+    },
+    "cpi2PctCapCliff": {
+      "kind": "boundary",
+      "basis": "Post-March 1, 2026 nationwide cap: CPI < 2.00% limits increase (isCpiLimiting=true); CPI >= 2.00% hits 2.00% statutory cap (isCpiLimiting=false)",
+      "regional": true
+    },
+    "proposedRentCapCliff": {
+      "kind": "boundary",
+      "basis": "Proposed rent compliance on default EUR 2,000.00 (cap EUR 2,040.00): <= 2,040.00 is compliant (false); 2,040.01 exceeds cap (true)",
+      "regional": true
+    },
+    "monthsProRataCliff": {
+      "kind": "boundary",
+      "basis": "Pro-rata 2%/yr statutory cap: 12 mo = 200 bps (2.00%), 18 mo = 300 bps (3.00%), 24 mo = 400 bps (4.00%)",
+      "regional": true
+    }
+  }
+}

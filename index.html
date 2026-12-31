@@ -4,20 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="region" content="IE">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Ireland RTB Rent Pressure Zone (RPZ) 2%/HICP rent cap, max 1-month deposit + 1-month advance check, and landlord/tenant notice period calculator. 100% offline.">
+  <meta name="theme-color" content="#15803d">
+  <meta name="description" content="Calculate Ireland 2026 RTB nationwide rent increase caps offline (effective 1 March 2026): lower of 2%/yr pro-rata or CPI inflation, HALF_UP rounding, proposed rent check, 1+1 month deposit &amp; advance limit, and 90-day notice rule.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="IE RTB Rent &amp; Notice Calc">
-  <meta property="og:description" content="Calculate Ireland RPZ 2%/HICP rent increases, 1+1 month deposit limits, and RTB termination notice dates offline.">
-  <title>IE RTB Rent &amp; Notice Calc</title>
+  <meta property="og:title" content="IE RTB Rent Cap Calc (2026)">
+  <meta property="og:description" content="Offline 2026 Ireland RTB nationwide rent cap calculator: lower of 2%/yr or CPI inflation, 1+1 month upfront limit, and 90-day notice rule.">
+  <title>IE RTB Rent Cap Calc (2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -26,312 +29,190 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main data-region="IE">
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle" data-text="appTitle">IE RTB Rent &amp; Notice Calc</strong>
-          <span class="region-badge" data-text="regionBadge">IE · 2025–2026</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M6 18V9.5L12 5l6 4.5V18M9.5 18v-5h5v5" fill="none"></path>
+          </svg>
+          <strong data-text="appName">IE RTB Rent Cap 2026</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">Nationwide 2% / CPI Cap · 1+1 Upfront Limit · 90-Day Notice</span>
       </div>
       <div class="top-actions">
-        <button id="help" type="button" aria-label="Help &amp; RTB Rules" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="ie-rtb-rent-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
       </div>
     </header>
 
-    <div id="lawReviewBanner" class="review-banner" role="status" hidden>
-      <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor"/></svg>
-      <span data-text="reviewDueBanner">Based on 2025–2026 Irish RTB rules (review due after 2027-03-01). Verify the latest RTB official notice before serving.</span>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">Ireland RTB 2026 (Eff. 1 Mar 2026 · Nationwide Lower of 2%/yr or CPI · HALF_UP Rounding · 90-Day Notice)</span>
     </div>
 
-    <div class="mode-tabs" role="tablist" aria-label="Calculator mode">
-      <button id="tabRent" type="button" class="mode-tab" role="tab" data-mode="rent" aria-selected="true" aria-pressed="true" data-text="modeRent">RPZ Rent Cap &amp; Deposit</button>
-      <button id="tabNotice" type="button" class="mode-tab" role="tab" data-mode="notice" aria-selected="false" aria-pressed="false" data-text="modeNotice">RTB Notice Period</button>
-    </div>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-    <div class="workspace">
-      <section id="inputsCard" class="card controls-card" aria-label="Tenancy inputs">
-        <div id="rentInputs" class="inputs-pane">
-          <div class="field">
-            <label for="currentRentInput" class="label" data-text="currentRentLabel">Current monthly rent (€)</label>
-            <div class="stepper">
-              <button id="rentDown" type="button" aria-label="Decrease rent by 50 euro">−€50</button>
-              <input id="currentRentInput" type="number" inputmode="decimal" size="1" min="0" max="100000" step="10" value="1850" dir="ltr">
-              <button id="rentUp" type="button" aria-label="Increase rent by 50 euro">+€50</button>
-            </div>
-            <div class="preset-row" role="group" aria-label="Quick monthly rent presets">
-              <button type="button" class="preset-btn" data-rent-preset="1200">€1,200</button>
-              <button type="button" class="preset-btn" data-rent-preset="1850">€1,850</button>
-              <button type="button" class="preset-btn" data-rent-preset="2400">€2,400</button>
-              <button type="button" class="preset-btn" data-rent-preset="3000">€3,000</button>
-            </div>
-          </div>
+    <section class="mobile-summary-strip" aria-label="Ireland RTB Rent Cap Summary">
+      <div class="ms-item"><span data-text="msNewRent">Max New Rent</span><strong id="msNewRentVal">€2,040.00</strong></div>
+      <div class="ms-item"><span data-text="msIncrease">Max Increase</span><strong id="msIncreaseVal">+€40.00</strong></div>
+      <div class="ms-item"><span data-text="msUpfront">1+1 Upfront</span><strong id="msUpfrontVal">€4,080.00</strong></div>
+    </section>
 
-          <div class="field-row-2">
-            <div class="field">
-              <label for="monthsInput" class="label" data-text="monthsSinceLabel">Months since rent was last set</label>
-              <div class="inline-unit">
-                <input id="monthsInput" type="number" inputmode="numeric" size="1" min="1" max="120" step="1" value="12" dir="ltr">
-                <span class="unit-tag" data-text="monthsUnit">mo</span>
-              </div>
-              <div class="chip-row" role="group" aria-label="Months presets">
-                <button type="button" class="chip-btn" data-months="12" aria-pressed="true">12 mo</button>
-                <button type="button" class="chip-btn" data-months="24" aria-pressed="false">24 mo</button>
-                <button type="button" class="chip-btn" data-months="36" aria-pressed="false">36 mo</button>
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="reviewServedInput" class="label" data-text="reviewServedLabel">Rent review notice served date</label>
-              <input id="reviewServedInput" type="date" size="1" dir="ltr">
-            </div>
-          </div>
-
-          <p id="under12Warn" class="inline-warn" data-text="under12Warn" hidden>Rent reviews normally cannot take effect until at least 12 months have passed since the tenancy began or last review.</p>
-
-          <details id="rentAdvanced" class="opt-details">
-            <summary data-text="inflationToggleLabel">Compare against lower HICP / CPI inflation</summary>
-            <div class="details-body">
-              <p class="muted" data-text="inflationHint">Statutory cap is 2% per year pro-rata OR actual HICP/CPI inflation, whichever is lower.</p>
-              <div class="seg-pair" role="group" aria-label="Inflation cap mode">
-                <button id="infModeCap2" type="button" class="seg-btn" data-inf="cap2" aria-pressed="true">2%/yr Statutory Cap</button>
-                <button id="infModeCustom" type="button" class="seg-btn" data-inf="custom" aria-pressed="false">Enter HICP / CPI %</button>
-              </div>
-              <div id="customHicpRow" class="field-row-2" hidden>
-                <div class="field">
-                  <label for="hicpInput" class="label" data-text="hicpPctLabel">Period HICP / CPI change (%)</label>
-                  <div class="inline-unit">
-                    <input id="hicpInput" type="number" inputmode="decimal" size="1" min="0" max="100" step="0.1" value="1.5" dir="ltr">
-                    <span class="unit-tag">%</span>
-                  </div>
-                </div>
-                <div class="field">
-                  <label for="proposedRentInput" class="label" data-text="proposedRentLabel">Proposed new rent to check (€, optional)</label>
-                  <input id="proposedRentInput" type="number" inputmode="decimal" size="1" min="0" max="100000" step="10" placeholder="Optional check" dir="ltr">
-                </div>
-              </div>
-              <div id="proposedOnlyRow" class="field">
-                <label for="proposedRentDirect" class="label" data-text="proposedRentLabel">Proposed new rent to check (€, optional)</label>
-                <input id="proposedRentDirect" type="number" inputmode="decimal" size="1" min="0" max="100000" step="10" placeholder="Optional check" dir="ltr">
-              </div>
-            </div>
-          </details>
-
-          <details id="upfrontDetails" class="opt-details">
-            <summary data-text="upfrontCheckToggle">Check proposed deposit &amp; advance rent</summary>
-            <div class="details-body">
-              <div class="field-row-2">
-                <div class="field">
-                  <label for="depositInput" class="label" data-text="proposedDepositLabel">Requested security deposit (€)</label>
-                  <input id="depositInput" type="number" inputmode="decimal" size="1" min="0" max="100000" step="50" value="1850" dir="ltr">
-                </div>
-                <div class="field">
-                  <label for="advanceInput" class="label" data-text="proposedAdvanceLabel">Requested rent in advance (€)</label>
-                  <input id="advanceInput" type="number" inputmode="decimal" size="1" min="0" max="100000" step="50" value="1850" dir="ltr">
-                </div>
-              </div>
-              <div class="field-row-2">
-                <div class="field">
-                  <label for="holdingInput" class="label" data-text="holdingDepositLabel">Holding deposit included (€)</label>
-                  <input id="holdingInput" type="number" inputmode="decimal" size="1" min="0" max="100000" step="50" value="0" dir="ltr">
-                </div>
-                <div class="field check-align">
-                  <button id="studentUpfrontBtn" type="button" class="toggle-btn" aria-pressed="false">
-                    <svg class="check-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path class="tick" d="M7.5 12.5l3 3 6-6.5"/></svg>
-                    <span data-text="studentAccomLabel">Student-specific accommodation (advance rent optional)</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </details>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Tenancy &amp; CPI Inputs (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
         </div>
 
-        <div id="noticeInputs" class="inputs-pane" hidden>
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="dublin2000" data-text="presetDublin">€2,000 · CPI 2.5%</button>
+          <button type="button" class="chip" data-preset="lowCpi" data-text="presetLowCpi">Low CPI 1.5%</button>
+          <button type="button" class="chip" data-preset="twoYear" data-text="presetTwoYear">24 mo · Check</button>
+          <button type="button" class="chip" data-preset="student1200" data-text="presetStudent">Student €1,200</button>
+        </div>
+
+        <div class="fields-grid">
           <div class="field">
-            <span class="label" data-text="partyLabel">Who is ending the tenancy?</span>
-            <div class="seg-pair" role="group" aria-label="Who is ending the tenancy">
-              <button id="partyLandlord" type="button" class="seg-btn" data-party="landlord" aria-pressed="true" data-text="partyLandlord">Landlord to Tenant</button>
-              <button id="partyTenant" type="button" class="seg-btn" data-party="tenant" aria-pressed="false" data-text="partyTenant">Tenant to Landlord</button>
-            </div>
+            <label for="currentMonthlyRentEur" data-text="lblCurrentRent">Current Monthly Rent (€)</label>
+            <input id="currentMonthlyRentEur" name="currentMonthlyRentEur" type="text" inputmode="decimal" autocomplete="off" value="2000.00">
+            <small class="hint" data-text="hintCurrentRent">Current lawful monthly rent (1.00–100,000.00 EUR, ungrouped, up to 2 decimals).</small>
           </div>
-
-          <div class="field-row-2">
-            <div class="field">
-              <label for="tenancyStartInput" class="label" data-text="startDateLabel">Tenancy start date</label>
-              <input id="tenancyStartInput" type="date" size="1" dir="ltr">
-            </div>
-            <div class="field">
-              <label for="noticeServedInput" class="label" data-text="servedDateLabel">Date notice is served / received</label>
-              <input id="noticeServedInput" type="date" size="1" dir="ltr">
-            </div>
-          </div>
-
           <div class="field">
-            <div class="duration-bar">
-              <span class="label" data-text="durationDisplayLabel">Tenancy duration on service date</span>
-              <strong id="durationReadout" class="num" dir="ltr">1 yr 6 mo 0 d</strong>
-            </div>
-            <span class="label" data-text="quickTierLabel">Or pick duration tier</span>
-            <div id="tierChips" class="chip-row" role="group" aria-label="Tenancy duration presets"></div>
+            <label for="cpiInflationPct" data-text="lblCpi">Official CPI Inflation (%)</label>
+            <input id="cpiInflationPct" name="cpiInflationPct" type="text" inputmode="decimal" autocomplete="off" value="2.50">
+            <small class="hint" data-text="hintCpi">Annual or period CPI % (replaced HICP on 1 Mar 2026). Allowed cap is min(2%/yr pro-rata, CPI).</small>
           </div>
+          <div class="field">
+            <label for="monthsSinceLastSet" data-text="lblMonths">Months Since Last Set</label>
+            <input id="monthsSinceLastSet" name="monthsSinceLastSet" type="text" inputmode="numeric" autocomplete="off" value="12">
+            <small class="hint" data-text="hintMonths">Completed months since tenancy start or last review (12–120 months; 12 mo = 2.00% cap).</small>
+          </div>
+          <div class="field">
+            <label for="proposedNewRentEur" data-text="lblProposed">Proposed New Rent (€, optional)</label>
+            <input id="proposedNewRentEur" name="proposedNewRentEur" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintProposed">Enter 0.00 to skip, or enter a proposed monthly rent to verify statutory compliance.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="tenancyType" data-text="lblTenancyType">Tenancy Type (Upfront 1+1 Rule)</label>
+            <select id="tenancyType" name="tenancyType">
+              <option value="standard" data-text="typeStandard" selected>Standard Private (1+1 mo)</option>
+              <option value="student_accom" data-text="typeStudent">Student Accom (1 mo dep)</option>
+            </select>
+            <small class="hint" data-text="hintTenancyType">Standard tenancies cap upfront payment at 1 mo deposit + 1 mo advance; student accommodation makes advance rent optional.</small>
+          </div>
+        </div>
 
-          <p id="dateOrderWarn" class="inline-warn" data-text="dateOrderWarn" hidden>Service date is earlier than tenancy start date; adjust dates to match your tenancy.</p>
-
-          <details id="exceptionDetails" class="opt-details">
-            <summary data-text="exceptionToggleLabel">Special statutory exception (default: standard)</summary>
-            <div class="details-body">
-              <div class="exception-stack" role="radiogroup" aria-label="Notice exceptions">
-                <button type="button" class="ex-btn" data-ex="standard" aria-pressed="true" data-text="exceptionStandard">Standard duration-based notice</button>
-                <button type="button" class="ex-btn" data-ex="student" aria-pressed="false" data-text="exceptionStudent" hidden>Tenant: Student-specific accommodation (28 days)</button>
-                <button type="button" class="ex-btn" data-ex="breach" aria-pressed="false" data-text="exceptionBreach">Landlord: Rent arrears / breach after 28d warning (28 days)</button>
-                <button type="button" class="ex-btn" data-ex="antisocial" aria-pressed="false" data-text="exceptionAntisocial">Landlord: Serious anti-social behaviour (7 days)</button>
-              </div>
-            </div>
-          </details>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
+          </div>
         </div>
       </section>
 
-      <div class="right-col">
-        <section id="resultCard" class="card hero-card" aria-live="polite">
-          <div class="hero-head">
-            <span id="heroLabel" class="label">Maximum Legal New Rent</span>
-            <span id="statusPill" class="status-pill">2%/yr Statutory Cap</span>
-          </div>
-
-          <div class="hero-metric">
-            <output id="heroOutput" class="num" dir="ltr">€1,887.00</output>
-          </div>
-          <div id="heroSub" class="sub-metric num" dir="ltr">+2.00% cap · +€37.00/mo (+€444.00/yr)</div>
-
-          <div id="printMetaBar" class="print-meta" aria-hidden="true"></div>
-
-          <div id="breakdownGrid" class="breakdown-grid">
-            <div class="bd-cell">
-              <span id="bdLabel1">Current rent</span>
-              <strong id="bdVal1" class="num" dir="ltr">€1,850.00</strong>
-            </div>
-            <div class="bd-cell">
-              <span id="bdLabel2">Max increase</span>
-              <strong id="bdVal2" class="num" dir="ltr">+€37.00</strong>
-            </div>
-            <div class="bd-cell">
-              <span id="bdLabel3">Max deposit (1 mo)</span>
-              <strong id="bdVal3" class="num accent-text" dir="ltr">€1,887.00</strong>
-            </div>
-            <div class="bd-cell">
-              <span id="bdLabel4">Max advance (1 mo)</span>
-              <strong id="bdVal4" class="num" dir="ltr">€1,887.00</strong>
-            </div>
-          </div>
-        </section>
-
-        <section id="detailsCard" class="card details-card" aria-label="Statutory breakdown and actions">
-          <div id="rentSummaryPanel" class="sub-panel">
-            <div class="sub-panel-head">
-              <h2 class="sub-title" data-text="upfrontSummaryTitle">Upfront Cap &amp; 90-Day Rent Review</h2>
-              <span id="upfrontBadge" class="mini-badge">Compliant with RTB 1+1 cap</span>
-            </div>
-            <dl class="kv-list num">
-              <div><dt data-text="upfrontMaxTotal">Max combined upfront (1+1)</dt><dd id="valMaxTotal" dir="ltr">€3,774.00</dd></div>
-              <div><dt data-text="reviewDateLabel">90-day review effective</dt><dd id="valReviewDate" dir="ltr">2027-03-28</dd></div>
-            </dl>
-            <p id="reviewSafeNote" class="note-line num"></p>
-          </div>
-
-          <div id="noticeSummaryPanel" class="sub-panel" hidden>
-            <div class="sub-panel-head">
-              <h2 class="sub-title" data-text="noticeTableTitle">RTB Notice Period Tiers</h2>
-              <span id="noticeRuleBadge" class="mini-badge">Standard statutory tier</span>
-            </div>
-            <div class="tier-table-wrap">
-              <table class="tier-table">
-                <thead>
-                  <tr><th data-text="colDuration">Tenancy length</th><th data-text="colNoticeDays">Notice</th></tr>
-                </thead>
-                <tbody id="tierTableBody"></tbody>
-              </table>
-            </div>
-            <p class="note-line" data-text="postalTip">If serving by post, allow ordinary postal delivery days before Day 1 begins.</p>
-          </div>
-
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">2026 RTB Rent Cap &amp; Upfront Estimate</h2>
           <div class="action-row">
-            <button id="copySummary" type="button" class="btn-primary">
-              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              <span data-text="copySummary">Copy summary</span>
-            </button>
-            <button id="printBtn" type="button" class="btn-secondary">
-              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 15h12v6H6z"/></svg>
-              <span data-text="printSheet">Print / PDF</span>
-            </button>
-            <button id="sampleBtn" type="button" class="btn-ghost" data-text="loadSample">Sample</button>
-            <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
           </div>
+        </div>
 
-          <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort">Local estimation only (Ireland 2025–2026 RTB rules). Not formal legal or financial advice. Verify figures with the Residential Tenancies Board (rtb.ie).</p>
-        </section>
-      </div>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiNewRent">Max Legal New Rent</span>
+            <strong id="kpiNewRentVal" class="kpi-value">€2,040.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiIncrease">Max Monthly Increase</span>
+            <strong id="kpiIncreaseVal" class="kpi-value">+€40.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiAllowedPct">Allowed Increase Rate</span>
+            <strong id="kpiAllowedPctVal" class="kpi-value">2.00%</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiUpfront">Max Upfront (1+1)</span>
+            <strong id="kpiUpfrontVal" class="kpi-value">€4,080.00</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Itemized 2026 Statutory Breakdown</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowCurrentRent">Current Monthly Rent</dt><dd id="rowCurrentRentVal">—</dd></div>
+            <div><dt data-text="rowStatutoryCap">Statutory 2%/yr Pro-Rata Cap</dt><dd id="rowStatutoryCapVal">—</dd></div>
+            <div><dt data-text="rowAllowedPct">Effective Allowed Rate (min of Cap &amp; CPI)</dt><dd id="rowAllowedPctVal">—</dd></div>
+            <div><dt data-text="rowMaxIncrease">Max Monthly Increase (HALF_UP)</dt><dd id="rowMaxIncreaseVal">—</dd></div>
+            <div><dt data-text="rowAnnualIncrease">Annualized Rent Increase (×12)</dt><dd id="rowAnnualIncreaseVal">—</dd></div>
+            <div><dt data-text="rowMaxNewRent">Maximum Legal New Monthly Rent</dt><dd id="rowMaxNewRentVal">—</dd></div>
+            <div><dt data-text="rowProposedStatus">Proposed Rent Check</dt><dd id="rowProposedStatusVal">—</dd></div>
+            <div><dt data-text="rowMaxDeposit">Max Security Deposit (1 Month)</dt><dd id="rowMaxDepositVal">—</dd></div>
+            <div><dt data-text="rowMaxAdvance">Max Rent in Advance (1 Month)</dt><dd id="rowMaxAdvanceVal">—</dd></div>
+            <div><dt data-text="rowMaxCombined">Max Combined Upfront Limit</dt><dd id="rowMaxCombinedVal">—</dd></div>
+            <div><dt data-text="rowNoticeDays">Statutory Written Rent Review Notice</dt><dd id="rowNoticeDaysVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
     </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Legal Basis (2026) &amp; Scope Limits</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.citizensinformation.ie/en/housing/renting-a-home/landlords-rights-and-responsibilities/rent-increases-in-private-rented-housing/" target="_blank" rel="noopener noreferrer">Citizens Information (Ireland) — Rent Increases in Private Rented Housing (Eff. 1 Mar 2026 Nationwide 2%/CPI Cap &amp; 90-Day Notice)</a></li>
+        <li><a href="https://www.gov.ie/en/department-of-housing-local-government-and-heritage/" target="_blank" rel="noopener noreferrer">Government of Ireland (Gov.ie) — Residential Tenancies (Miscellaneous Provisions) Act 2026</a></li>
+        <li><a href="https://www.rtb.ie/" target="_blank" rel="noopener noreferrer">Residential Tenancies Board (RTB) — Rent Review &amp; Upfront 1+1 Month Deposit / Advance Rules</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; RTB Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-    <button id="share" type="button" data-text="share">Share</button>
-
-    <section class="help-section">
-      <h3 data-text="rulesHeading">Ireland RTB Legal Basis (2025–2026)</h3>
-      <p data-text="rulesBody1"></p>
-      <p data-text="rulesBody2"></p>
-      <p data-text="rulesBody3"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Region Scope &amp; Official Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>ie-rtb-rent-2026</code> · <span id="activeVersion">v002</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="ie-rtb-rent.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic online updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ie-rtb-rent&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

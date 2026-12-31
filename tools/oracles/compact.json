@@ -1,0 +1,145 @@
+{
+  "appId": "ie-rtb-rent",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "currentMonthlyRentEur": "2000.00",
+    "cpiInflationPct": "2.50",
+    "monthsSinceLastSet": "12",
+    "proposedNewRentEur": "0.00",
+    "tenancyType": "standard"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "2,000.00",
+        null
+      ],
+      "min": "100",
+      "max": "10000000",
+      "extra": [
+        ["1800", 180000],
+        ["2000.00", 200000],
+        ["1850.25", 185025],
+        ["100000.00", 10000000],
+        ["-1.00", null],
+        ["2000.123", null]
+      ],
+      "basis": "IE-RTB-RENT: Strict positive EUR monthly rent parser (1.00..100000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "currentMonthlyRentField": {
+        "field": "currentMonthlyRentEur",
+        "outputId": "maxNewMonthlyRentEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1800.00", 183600],
+        "cases": [["", null], ["0.00", null], ["-100.00", null], ["100000.01", null], ["2,000.00", null], ["2000.123", null]],
+        "basis": "Current monthly rent in EUR (1.00..100000.00, ungrouped, <=2dp)"
+      },
+      "cpiInflationField": {
+        "field": "cpiInflationPct",
+        "outputId": "allowedPctBps",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1.50", 150],
+        "cases": [["", null], ["-0.10", null], ["100.01", null], ["1,000.00", null], ["1.555", null]],
+        "basis": "Official CPI inflation % (0.00..100.00, ungrouped, <=2dp)"
+      },
+      "monthsSinceLastSetField": {
+        "field": "monthsSinceLastSet",
+        "outputId": "statutoryCapBps",
+        "evaluationDate": "2026-06-01",
+        "valid": ["24", 400],
+        "cases": [["", null], ["0", null], ["11", null], ["121", null], ["12.5", null]],
+        "basis": "Months since rent last set (integer 12..120)"
+      },
+      "proposedNewRentField": {
+        "field": "proposedNewRentEur",
+        "outputId": "proposedExcessEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["2150.00", 11000],
+        "cases": [["", null], ["-1.00", null], ["100000.01", null], ["2,150.00", null], ["2150.123", null]],
+        "basis": "Optional proposed new monthly rent in EUR (0.00..100000.00, ungrouped, <=2dp)"
+      },
+      "tenancyTypeField": {
+        "field": "tenancyType",
+        "outputId": "maxAdvanceRentEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["student_accom", 0],
+        "cases": [["", null], ["commercial", null], ["rpz", null]],
+        "basis": "Tenancy type enum (standard / student_accom)"
+      }
+    },
+    "boundaries": {
+      "cpi2PctCapCliff": {
+        "field": "cpiInflationPct",
+        "outputId": "isCpiLimiting",
+        "evaluationDate": "2026-06-01",
+        "before": ["1.99", true],
+        "at": ["2.00", false],
+        "after": ["2.01", false],
+        "basis": "Post-March 1, 2026 nationwide cap: CPI < 2.00% limits increase (isCpiLimiting=true); CPI >= 2.00% hits 2.00% statutory cap (isCpiLimiting=false)"
+      },
+      "proposedRentCapCliff": {
+        "field": "proposedNewRentEur",
+        "outputId": "proposedExceedsCap",
+        "evaluationDate": "2026-06-01",
+        "before": ["2039.99", false],
+        "at": ["2040.00", false],
+        "after": ["2040.01", true],
+        "basis": "Proposed rent compliance on default EUR 2,000.00 (cap EUR 2,040.00): <= 2,040.00 is compliant (false); 2,040.01 exceeds cap (true)"
+      },
+      "monthsProRataCliff": {
+        "field": "monthsSinceLastSet",
+        "outputId": "statutoryCapBps",
+        "evaluationDate": "2026-06-01",
+        "before": ["12", 200],
+        "at": ["18", 300],
+        "after": ["24", 400],
+        "basis": "Pro-rata 2%/yr statutory cap: 12 mo = 200 bps (2.00%), 18 mo = 300 bps (3.00%), 24 mo = 400 bps (4.00%)"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: EUR 2,000/mo, CPI 3.0% -> capped at 2.0% = +EUR 40.00 -> EUR 2,040.00", {"cpiInflationPct": "3.00"}, {"statutoryCapBps": 200, "allowedPctBps": 200, "isCpiLimiting": false, "maxIncreaseEur": 4000, "maxNewMonthlyRentEur": 204000, "annualIncreaseEur": 48000, "maxDepositEur": 204000, "maxAdvanceRentEur": 204000, "maxCombinedUpfrontEur": 408000, "reviewNoticeDays": 90}, "min(2.00%, 3.00%) = 2.00%; 2000*0.02=40.00; new=2040.00; 1+1 upfront=4080.00"],
+    ["O02", "LAW-SPEC Case 2: EUR 2,000/mo, CPI 1.5% -> 1.5% CPI lower than 2.0% = +EUR 30.00 -> EUR 2,030.00", {"cpiInflationPct": "1.50"}, {"statutoryCapBps": 200, "allowedPctBps": 150, "isCpiLimiting": true, "maxIncreaseEur": 3000, "maxNewMonthlyRentEur": 203000, "annualIncreaseEur": 36000, "maxCombinedUpfrontEur": 406000}, "min(2.00%, 1.50%) = 1.50%; 2000*0.015=30.00; new=2030.00"],
+    ["O03", "LAW-SPEC Case 3: EUR 1,800/mo, CPI 2.0% exact -> +EUR 36.00 -> EUR 1,836.00", {"currentMonthlyRentEur": "1800.00", "cpiInflationPct": "2.00"}, {"statutoryCapBps": 200, "allowedPctBps": 200, "isCpiLimiting": false, "maxIncreaseEur": 3600, "maxNewMonthlyRentEur": 183600, "annualIncreaseEur": 43200}, "min(2.00%, 2.00%) = 2.00%; 1800*0.02=36.00; new=1836.00"],
+    ["O04", "LAW-SPEC Case 4: EUR 2,500/mo, CPI 0.0% -> 0% increase -> EUR 2,500.00", {"currentMonthlyRentEur": "2500.00", "cpiInflationPct": "0.00"}, {"statutoryCapBps": 200, "allowedPctBps": 0, "isCpiLimiting": true, "maxIncreaseEur": 0, "maxNewMonthlyRentEur": 250000, "annualIncreaseEur": 0, "maxCombinedUpfrontEur": 500000}, "min(2.00%, 0.00%) = 0.00%; increase=0; new=2500.00"],
+    ["O05", "LAW-SPEC Case 5: EUR 1,500/mo, CPI 4.5% -> capped at 2.0% = +EUR 30.00 -> EUR 1,530.00", {"currentMonthlyRentEur": "1500.00", "cpiInflationPct": "4.50"}, {"statutoryCapBps": 200, "allowedPctBps": 200, "isCpiLimiting": false, "maxIncreaseEur": 3000, "maxNewMonthlyRentEur": 153000, "annualIncreaseEur": 36000}, "min(2.00%, 4.50%) = 2.00%; 1500*0.02=30.00; new=1530.00"],
+    ["O06", "Default scenario: EUR 2,000/mo, CPI 2.50%, 12 mo, no proposed check", {}, {"statutoryCapBps": 200, "allowedPctBps": 200, "isCpiLimiting": false, "maxIncreaseEur": 4000, "maxNewMonthlyRentEur": 204000, "hasProposedCheck": false, "proposedExceedsCap": false, "proposedExcessEur": 0}, "Default EUR 2,000 at CPI 2.50% hits 2.00% cap (+EUR 40.00)"],
+    ["O07", "CPI boundary 1.99% (1 bps below 2.00% cap)", {"cpiInflationPct": "1.99"}, {"allowedPctBps": 199, "isCpiLimiting": true, "maxIncreaseEur": 3980, "maxNewMonthlyRentEur": 203980}, "200000*199/10000=3980 cents (EUR 39.80)"],
+    ["O08", "CPI boundary 2.00% exact on EUR 2,000/mo", {"cpiInflationPct": "2.00"}, {"allowedPctBps": 200, "isCpiLimiting": false, "maxIncreaseEur": 4000, "maxNewMonthlyRentEur": 204000}, "CPI == 2.00% -> statutory cap, isCpiLimiting=false"],
+    ["O09", "CPI boundary 2.01% (1 bps above 2.00% cap)", {"cpiInflationPct": "2.01"}, {"allowedPctBps": 200, "isCpiLimiting": false, "maxIncreaseEur": 4000, "maxNewMonthlyRentEur": 204000}, "CPI > 2.00% capped at 2.00%"],
+    ["O10", "HALF_UP rounding .5 cent up: EUR 1,850.25 at 2.00% -> +EUR 37.01 (fixes legacy Math.floor)", {"currentMonthlyRentEur": "1850.25", "cpiInflationPct": "2.00"}, {"allowedPctBps": 200, "maxIncreaseEur": 3701, "maxNewMonthlyRentEur": 188726}, "185025*200/10000=3700.5 -> HALF_UP rounds to 3701 cents (EUR 37.01)"],
+    ["O11", "HALF_UP rounding .84 cent up: EUR 1,234.56 at 1.50% -> +EUR 18.52", {"currentMonthlyRentEur": "1234.56", "cpiInflationPct": "1.50"}, {"allowedPctBps": 150, "isCpiLimiting": true, "maxIncreaseEur": 1852, "maxNewMonthlyRentEur": 125308}, "123456*150/10000=1851.84 -> HALF_UP rounds to 1852 cents (EUR 18.52)"],
+    ["O12", "HALF_UP rounding .5 cent exact: EUR 1,000.25 at 2.00% -> +EUR 20.01", {"currentMonthlyRentEur": "1000.25", "cpiInflationPct": "2.00"}, {"maxIncreaseEur": 2001, "maxNewMonthlyRentEur": 102026}, "100025*200/10000=2000.5 -> HALF_UP rounds to 2001 cents"],
+    ["O13", "HALF_UP rounding .375 cent down: EUR 1,750.50 at 1.75% -> +EUR 30.63", {"currentMonthlyRentEur": "1750.50", "cpiInflationPct": "1.75"}, {"allowedPctBps": 175, "isCpiLimiting": true, "maxIncreaseEur": 3063, "maxNewMonthlyRentEur": 178113}, "175050*175/10000=3063.375 -> HALF_UP rounds to 3063 cents"],
+    ["O14", "24 months pro-rata, CPI 5.00% -> capped at 4.00% (+EUR 80.00)", {"cpiInflationPct": "5.00", "monthsSinceLastSet": "24"}, {"statutoryCapBps": 400, "allowedPctBps": 400, "isCpiLimiting": false, "maxIncreaseEur": 8000, "maxNewMonthlyRentEur": 208000, "annualIncreaseEur": 96000}, "24 mo pro-rata cap = 4.00%; min(4.00%, 5.00%) = 4.00%; 2000*0.04=80.00"],
+    ["O15", "24 months pro-rata, EUR 2,200/mo, CPI 3.10% -> CPI limits at 3.10% (+EUR 68.20)", {"currentMonthlyRentEur": "2200.00", "cpiInflationPct": "3.10", "monthsSinceLastSet": "24"}, {"statutoryCapBps": 400, "allowedPctBps": 310, "isCpiLimiting": true, "maxIncreaseEur": 6820, "maxNewMonthlyRentEur": 226820}, "24 mo cap = 4.00%; CPI 3.10% lower; 2200*0.031=68.20"],
+    ["O16", "36 months pro-rata, EUR 1,800/mo, CPI 7.50% -> capped at 6.00% (+EUR 108.00)", {"currentMonthlyRentEur": "1800.00", "cpiInflationPct": "7.50", "monthsSinceLastSet": "36"}, {"statutoryCapBps": 600, "allowedPctBps": 600, "isCpiLimiting": false, "maxIncreaseEur": 10800, "maxNewMonthlyRentEur": 190800}, "36 mo cap = 6.00%; 1800*0.06=108.00"],
+    ["O17", "36 months pro-rata, EUR 1,800/mo, CPI 4.25% -> CPI limits at 4.25% (+EUR 76.50)", {"currentMonthlyRentEur": "1800.00", "cpiInflationPct": "4.25", "monthsSinceLastSet": "36"}, {"statutoryCapBps": 600, "allowedPctBps": 425, "isCpiLimiting": true, "maxIncreaseEur": 7650, "maxNewMonthlyRentEur": 187650}, "36 mo cap = 6.00%; CPI 4.25% lower; 1800*0.0425=76.50"],
+    ["O18", "18 months pro-rata, EUR 2,000/mo, CPI 4.00% -> capped at 3.00% (+EUR 60.00)", {"cpiInflationPct": "4.00", "monthsSinceLastSet": "18"}, {"statutoryCapBps": 300, "allowedPctBps": 300, "maxIncreaseEur": 6000, "maxNewMonthlyRentEur": 206000}, "18 mo cap = 3.00%; 2000*0.03=60.00"],
+    ["O19", "15 months pro-rata, EUR 1,600/mo, CPI 5.00% -> capped at 2.50% (+EUR 40.00)", {"currentMonthlyRentEur": "1600.00", "cpiInflationPct": "5.00", "monthsSinceLastSet": "15"}, {"statutoryCapBps": 250, "allowedPctBps": 250, "maxIncreaseEur": 4000, "maxNewMonthlyRentEur": 164000}, "200*15/12=250 bps (2.50%); 1600*0.025=40.00"],
+    ["O20", "13 months pro-rata HALF_UP: 200*13/12 = 216.67 -> 217 bps (2.17%)", {"cpiInflationPct": "3.00", "monthsSinceLastSet": "13"}, {"statutoryCapBps": 217, "allowedPctBps": 217, "maxIncreaseEur": 4340, "maxNewMonthlyRentEur": 204340}, "200*13/12=216.666->217 bps; 200000*217/10000=4340"],
+    ["O21", "60 months (5 yr) pro-rata, EUR 1,500/mo, CPI 12.00% -> capped at 10.00%", {"currentMonthlyRentEur": "1500.00", "cpiInflationPct": "12.00", "monthsSinceLastSet": "60"}, {"statutoryCapBps": 1000, "allowedPctBps": 1000, "maxIncreaseEur": 15000, "maxNewMonthlyRentEur": 165000}, "60 mo cap = 10.00%; 1500*0.10=150.00"],
+    ["O22", "120 months (10 yr max) pro-rata, EUR 1,000/mo, CPI 25.00% -> capped at 20.00%", {"currentMonthlyRentEur": "1000.00", "cpiInflationPct": "25.00", "monthsSinceLastSet": "120"}, {"statutoryCapBps": 2000, "allowedPctBps": 2000, "maxIncreaseEur": 20000, "maxNewMonthlyRentEur": 120000}, "120 mo cap = 20.00%; 1000*0.20=200.00"],
+    ["O23", "Proposed rent exactly at cap (EUR 2,040.00) -> compliant", {"proposedNewRentEur": "2040.00"}, {"hasProposedCheck": true, "proposedExceedsCap": false, "proposedExcessEur": 0}, "2040.00 <= 2040.00 -> compliant, excess 0"],
+    ["O24", "Proposed rent 1 cent above cap (EUR 2,040.01) -> exceeds by EUR 0.01", {"proposedNewRentEur": "2040.01"}, {"hasProposedCheck": true, "proposedExceedsCap": true, "proposedExcessEur": 1}, "2040.01 - 2040.00 = 0.01 (1 cent excess)"],
+    ["O25", "Proposed rent EUR 2,150.00 vs cap EUR 2,040.00 -> exceeds by EUR 110.00", {"proposedNewRentEur": "2150.00"}, {"hasProposedCheck": true, "proposedExceedsCap": true, "proposedExcessEur": 11000}, "2150.00 - 2040.00 = 110.00 excess"],
+    ["O26", "Proposed rent below cap (EUR 2,020.00 vs EUR 2,040.00) -> compliant", {"proposedNewRentEur": "2020.00"}, {"hasProposedCheck": true, "proposedExceedsCap": false, "proposedExcessEur": 0}, "2020.00 <= 2040.00 -> compliant"],
+    ["O27", "Proposed rent EUR 2,030.00 exceeds CPI-limited cap (1.20% -> EUR 2,024.00) by EUR 6.00", {"cpiInflationPct": "1.20", "proposedNewRentEur": "2030.00"}, {"allowedPctBps": 120, "isCpiLimiting": true, "maxNewMonthlyRentEur": 202400, "proposedExceedsCap": true, "proposedExcessEur": 600}, "2000*1.012=2024.00; 2030-2024=6.00 excess"],
+    ["O28", "Student-specific accommodation: EUR 1,200/mo, CPI 2.50% -> advance rent optional (0)", {"currentMonthlyRentEur": "1200.00", "tenancyType": "student_accom"}, {"maxNewMonthlyRentEur": 122400, "maxDepositEur": 122400, "maxAdvanceRentEur": 0, "maxCombinedUpfrontEur": 122400, "isStudentAccom": true}, "Student accommodation caps deposit at 1 mo (1224.00); advance rent optional"],
+    ["O29", "Student-specific accommodation with low CPI 0.80% on EUR 950/mo", {"currentMonthlyRentEur": "950.00", "cpiInflationPct": "0.80", "tenancyType": "student_accom"}, {"allowedPctBps": 80, "isCpiLimiting": true, "maxIncreaseEur": 760, "maxNewMonthlyRentEur": 95760, "maxDepositEur": 95760, "maxAdvanceRentEur": 0, "maxCombinedUpfrontEur": 95760}, "950*0.008=7.60; new=957.60"],
+    ["O30", "High Dublin rent EUR 4,500/mo, CPI 2.80%, 12 mo", {"currentMonthlyRentEur": "4500.00", "cpiInflationPct": "2.80"}, {"maxIncreaseEur": 9000, "maxNewMonthlyRentEur": 459000, "annualIncreaseEur": 108000, "maxCombinedUpfrontEur": 918000}, "4500*0.02=90.00; new=4590.00; 1+1=9180.00"],
+    ["O31", "Small studio EUR 650/mo, CPI 1.00%, 12 mo", {"currentMonthlyRentEur": "650.00", "cpiInflationPct": "1.00"}, {"allowedPctBps": 100, "isCpiLimiting": true, "maxIncreaseEur": 650, "maxNewMonthlyRentEur": 65650, "annualIncreaseEur": 7800, "maxCombinedUpfrontEur": 131300}, "650*0.01=6.50; new=656.50"],
+    ["O32", "Minimum EUR 1.00 rent boundary, CPI 2.00%, 12 mo", {"currentMonthlyRentEur": "1.00", "cpiInflationPct": "2.00"}, {"maxIncreaseEur": 2, "maxNewMonthlyRentEur": 102, "maxCombinedUpfrontEur": 204}, "100*200/10000=2 cents; new=1.02"],
+    ["O33", "Maximum EUR 100,000.00 rent boundary, CPI 2.00%, 12 mo", {"currentMonthlyRentEur": "100000.00", "cpiInflationPct": "2.00"}, {"maxIncreaseEur": 200000, "maxNewMonthlyRentEur": 10200000, "maxCombinedUpfrontEur": 20400000}, "100000*0.02=2000.00; new=102000.00"],
+    ["O34", "Effective commencement date 2026-03-01: EUR 1,850/mo, CPI 2.20%, 12 mo", {"currentMonthlyRentEur": "1850.00", "cpiInflationPct": "2.20"}, {"allowedPctBps": 200, "isCpiLimiting": false, "maxIncreaseEur": 3700, "maxNewMonthlyRentEur": 188700, "annualIncreaseEur": 44400}, "Effective 1 March 2026 nationwide 2% cap; 1850*0.02=37.00; new=1887.00", "2026-03-01"]
+  ]
+}

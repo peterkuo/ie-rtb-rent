@@ -1,4 +1,4 @@
-// Custom geometric house & statutory cap emblem for IE RTB Rent & Notice Calc.
+// Switzerland Parcel Import VAT & Customs emblem icon generator (180, 192, 512 PNG)
 import { deflateSync, crc32 } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -7,26 +7,9 @@ function number(n) {
   b.writeUInt32BE(n);
   return b;
 }
-
 function chunk(type, data) {
   const input = Buffer.concat([Buffer.from(type), data]);
   return Buffer.concat([number(data.length), input, number(crc32(input))]);
-}
-
-function isRoofOrHouseInk(nx, ny) {
-  // Normalized coordinates [-0.5, 0.5]
-  // Pitched roof chevron + clean house body + inner 2% / document bar
-  const ax = Math.abs(nx);
-  // Roof: triangle outline from y=-0.30 at x=0 down to y=-0.02 at |x|=0.31
-  const roofLineY = -0.30 + ax * 0.90;
-  if (ax <= 0.31 && ny >= roofLineY && ny <= roofLineY + 0.068) return true;
-  // Walls (left & right pillars)
-  if (ny >= -0.04 && ny <= 0.28 && ax >= 0.16 && ax <= 0.225) return true;
-  // Base line
-  if (ny >= 0.22 && ny <= 0.285 && ax <= 0.225) return true;
-  // Inner horizontal document rule / lintel
-  if (ny >= 0.045 && ny <= 0.105 && ax <= 0.095) return true;
-  return false;
 }
 
 mkdirSync('icons', { recursive: true });
@@ -36,8 +19,15 @@ for (const n of [180, 192, 512]) {
     for (let x = 0; x < n; x++) {
       const nx = (x + 0.5) / n - 0.5;
       const ny = (y + 0.5) / n - 0.5;
-      const ink = isRoofOrHouseInk(nx, ny);
-      data.writeUIntBE(ink ? 0xf5f3ec : 0x285441, y * (n * 3 + 1) + 1 + x * 3, 3);
+      const adx = Math.abs(nx);
+      const ady = Math.abs(ny);
+      const inCross = (adx <= 0.085 && ady <= 0.25) || (ady <= 0.085 && adx <= 0.25);
+      const isHex = adx <= 0.34 && ady <= 0.38 && (adx * 0.58 + ady <= 0.49);
+      const isInner = adx <= 0.29 && ady <= 0.33 && (adx * 0.58 + ady <= 0.42);
+      let color = 0xb81d24; // Swiss Red background
+      if (isHex && !isInner) color = 0xf6f4ef; // warm ivory parcel hexagon frame
+      else if (inCross) color = 0xffffff; // crisp Swiss cross inside parcel
+      data.writeUIntBE(color, y * (n * 3 + 1) + 1 + x * 3, 3);
     }
   }
   const png = Buffer.concat([
